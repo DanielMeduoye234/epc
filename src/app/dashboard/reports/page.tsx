@@ -40,13 +40,44 @@ interface SummaryStats {
   totalFollowUps: number;
 }
 
+function getDefaultDateRange() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return { from: `${year}-${month}-01`, to: `${year}-${month}-${day}` };
+}
+
 export default function ReportsPage() {
   const { profile, isDemo } = useAuth();
   const supabase = createClient();
   const [reportType, setReportType] = useState<ReportType>('summary');
-  const [dateRange, setDateRange] = useState({ from: '2026-05-01', to: '2026-05-23' });
+  const [dateRange, setDateRange] = useState(getDefaultDateRange);
+  const [includeAllMembers, setIncludeAllMembers] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
+
+  const applyPreset = (preset: 'this_month' | 'last_30' | 'this_year' | 'all_time') => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const today = `${year}-${month}-${day}`;
+
+    if (preset === 'this_month') {
+      setDateRange({ from: `${year}-${month}-01`, to: today });
+    } else if (preset === 'last_30') {
+      const past = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      const pYear = past.getFullYear();
+      const pMonth = String(past.getMonth() + 1).padStart(2, '0');
+      const pDay = String(past.getDate()).padStart(2, '0');
+      setDateRange({ from: `${pYear}-${pMonth}-${pDay}`, to: today });
+    } else if (preset === 'this_year') {
+      setDateRange({ from: `${year}-01-01`, to: today });
+    } else if (preset === 'all_time') {
+      setDateRange({ from: '2024-01-01', to: today });
+    }
+  };
 
   const [membersRows, setMembersRows] = useState<MembersRow[]>([]);
   const [attendanceRows, setAttendanceRows] = useState<AttendanceRow[]>([]);
@@ -62,7 +93,7 @@ export default function ReportsPage() {
   useEffect(() => {
     if (!profile || isDemo) return;
     fetchLiveReportData();
-  }, [profile, isDemo, dateRange.from, dateRange.to]);
+  }, [profile, isDemo, dateRange.from, dateRange.to, includeAllMembers]);
 
   async function fetchLiveReportData() {
     if (!profile?.branch_id) return;
@@ -70,14 +101,17 @@ export default function ReportsPage() {
 
     const branchId = profile.branch_id;
 
+    let membersQuery = supabase
+      .from('members')
+      .select('id, full_name, phone_number, status, bacenta, date_joined, birthday')
+      .eq('branch_id', branchId);
+
+    if (!includeAllMembers) {
+      membersQuery = membersQuery.gte('date_joined', dateRange.from).lte('date_joined', dateRange.to);
+    }
+
     const [membersRes, attendanceRes, followUpRes] = await Promise.all([
-      supabase
-        .from('members')
-        .select('id, full_name, phone_number, status, bacenta, date_joined, birthday')
-        .eq('branch_id', branchId)
-        .gte('date_joined', dateRange.from)
-        .lte('date_joined', dateRange.to)
-        .order('date_joined', { ascending: false }),
+      membersQuery.order('full_name', { ascending: true }),
       supabase
         .from('attendance')
         .select('person_id, person_type, date, is_present')
@@ -297,8 +331,41 @@ export default function ReportsPage() {
         ))}
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-        <h3 className="font-semibold text-black mb-3 text-sm">Report Period</h3>
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <h3 className="font-semibold text-black text-sm">Report Period</h3>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => applyPreset('this_month')}
+              className="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-100 hover:bg-orange-100 text-gray-700 hover:text-orange-700 transition"
+            >
+              This Month
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('last_30')}
+              className="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-100 hover:bg-orange-100 text-gray-700 hover:text-orange-700 transition"
+            >
+              Last 30 Days
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('this_year')}
+              className="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-100 hover:bg-orange-100 text-gray-700 hover:text-orange-700 transition"
+            >
+              This Year
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('all_time')}
+              className="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-100 hover:bg-orange-100 text-gray-700 hover:text-orange-700 transition"
+            >
+              All Time
+            </button>
+          </div>
+        </div>
+
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
           <div>
             <label className="text-xs text-gray-500">From</label>
@@ -319,6 +386,18 @@ export default function ReportsPage() {
             />
           </div>
         </div>
+
+        {reportType === 'members' && (
+          <label className="flex items-center gap-2 pt-1 text-xs text-gray-600 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeAllMembers}
+              onChange={(e) => setIncludeAllMembers(e.target.checked)}
+              className="rounded border-gray-300 text-orange-500 focus:ring-orange-500 w-4 h-4"
+            />
+            <span>Include all branch members regardless of join date (recommended for full church directory)</span>
+          </label>
+        )}
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">

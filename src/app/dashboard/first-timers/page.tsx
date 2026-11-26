@@ -144,11 +144,16 @@ export default function FirstTimersPage() {
     );
   };
 
-  const filtered = firstTimers.filter(
-    (ft) =>
-      ft.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      ft.bacenta.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = firstTimers.filter((ft) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      ft.full_name.toLowerCase().includes(q) ||
+      (ft.phone_number && ft.phone_number.includes(q)) ||
+      (ft.bacenta && ft.bacenta.toLowerCase().includes(q)) ||
+      (ft.who_brought && ft.who_brought.toLowerCase().includes(q))
+    );
+  });
 
   const ITEMS_PER_PAGE = 10;
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
@@ -194,7 +199,7 @@ export default function FirstTimersPage() {
 
       <div className="relative">
         <Search size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-        <input type="text" placeholder="Search by name or bacenta..." value={search} onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+        <input type="text" placeholder="Search by name, phone, bacenta, or who brought them..." value={search} onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
             className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none text-black text-sm" />
       </div>
 

@@ -169,14 +169,28 @@ export default function Sidebar() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed top-4 left-4 z-50 p-2.5 min-h-11 min-w-11 bg-white rounded-lg shadow-md border border-gray-100 outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
-        aria-label="Open menu"
-      >
-        <Menu size={22} className="text-black" />
-      </button>
+      {/* Mobile/Tablet Sticky Top Bar */}
+      <header className="lg:hidden sticky top-0 z-40 flex items-center justify-between h-14 px-3 sm:px-4 bg-white/95 backdrop-blur-md border-b border-gray-200/80 shadow-2xs">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="p-2 -ml-1 rounded-lg hover:bg-neutral-100 text-neutral-800 transition active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+            aria-label="Open menu"
+          >
+            <Menu size={22} />
+          </button>
+          <div className="flex items-center gap-2 min-w-0">
+            <img src="/logo.png" alt="EPC Logo" className="w-7 h-7 rounded-full object-contain shrink-0" />
+            <span className="font-semibold text-xs sm:text-sm text-neutral-900 truncate">Everything by Prayer</span>
+          </div>
+        </div>
+        {profile?.branch?.name && (
+          <span className="text-[11px] font-medium text-orange-700 bg-orange-50 px-2 py-0.5 rounded-full border border-orange-100 truncate max-w-[130px] sm:max-w-[200px]">
+            {profile.branch.name}
+          </span>
+        )}
+      </header>
 
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">

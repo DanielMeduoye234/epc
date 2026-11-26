@@ -43,7 +43,11 @@ export default function BirthdaysPage() {
   const sortedMembers = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
     return members
-      .filter((member) => member.full_name.toLowerCase().includes(normalizedSearch) || member.bacenta.toLowerCase().includes(normalizedSearch))
+      .filter((member) =>
+        member.full_name.toLowerCase().includes(normalizedSearch) ||
+        (member.phone_number && member.phone_number.includes(normalizedSearch)) ||
+        member.bacenta.toLowerCase().includes(normalizedSearch)
+      )
       .map((member) => ({ ...member, nextBirthday: nextBirthdayDate(member.birthday) }))
       .sort((a, b) => a.nextBirthday.getTime() - b.nextBirthday.getTime());
   }, [members, search]);
@@ -119,7 +123,7 @@ export default function BirthdaysPage() {
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search member or bacenta..."
+                placeholder="Search by name, phone, or bacenta..."
                 className="w-full pl-9 pr-3.5 py-2 border border-gray-200 rounded-xl text-black text-xs sm:text-sm outline-none focus:ring-2 focus:ring-orange-500"
               />
             </div>

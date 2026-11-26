@@ -307,13 +307,27 @@ export default function RegularMembersPage() {
   }
 
   const filtered = members.filter((m) => {
+    const q = search.trim().toLowerCase();
     const matchesSearch =
-      m.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      m.bacenta.toLowerCase().includes(search.toLowerCase());
+      !q ||
+      m.full_name.toLowerCase().includes(q) ||
+      (m.phone_number && m.phone_number.includes(q)) ||
+      (m.bacenta && m.bacenta.toLowerCase().includes(q)) ||
+      (m.shepherd_name && m.shepherd_name.toLowerCase().includes(q)) ||
+      (m.address && m.address.toLowerCase().includes(q));
     const matchesStatus = statusFilter === 'all' || m.status === statusFilter;
     const matchesBacenta = bacentaFilter === 'all' || m.bacenta === bacentaFilter;
     return matchesSearch && matchesStatus && matchesBacenta;
   });
+
+  const statsCounts = useMemo(() => {
+    return {
+      all: members.length,
+      active: members.filter((m) => m.status === 'active').length,
+      inactive: members.filter((m) => m.status === 'inactive').length,
+      flagged: members.filter((m) => m.status === 'flagged').length,
+    };
+  }, [members]);
 
   // Every bacenta that actually appears in the member list (covers "Others" etc.)
   const bacentaFilterOptions = useMemo(() => {
@@ -447,12 +461,60 @@ export default function RegularMembersPage() {
         </div>
       </div>
 
+      {/* Quick Status Filter Pills */}
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button
+          type="button"
+          onClick={() => { setStatusFilter('all'); setCurrentPage(1); }}
+          className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+            statusFilter === 'all'
+              ? 'bg-neutral-900 text-white shadow-2xs'
+              : 'bg-white text-neutral-600 border border-gray-200 hover:bg-gray-50'
+          }`}
+        >
+          All ({statsCounts.all})
+        </button>
+        <button
+          type="button"
+          onClick={() => { setStatusFilter('active'); setCurrentPage(1); }}
+          className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+            statusFilter === 'active'
+              ? 'bg-green-600 text-white shadow-2xs'
+              : 'bg-green-50 text-green-700 border border-green-200 hover:bg-green-100'
+          }`}
+        >
+          Active ({statsCounts.active})
+        </button>
+        <button
+          type="button"
+          onClick={() => { setStatusFilter('inactive'); setCurrentPage(1); }}
+          className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+            statusFilter === 'inactive'
+              ? 'bg-gray-700 text-white shadow-2xs'
+              : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200'
+          }`}
+        >
+          Inactive ({statsCounts.inactive})
+        </button>
+        <button
+          type="button"
+          onClick={() => { setStatusFilter('flagged'); setCurrentPage(1); }}
+          className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+            statusFilter === 'flagged'
+              ? 'bg-red-600 text-white shadow-2xs'
+              : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
+          }`}
+        >
+          Flagged ({statsCounts.flagged})
+        </button>
+      </div>
+
       <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-4">
         <div className="relative flex-1">
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
-            placeholder="Search by name or bacenta..."
+            placeholder="Search by name, phone, bacenta, or shepherd..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
             className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none text-black text-sm"

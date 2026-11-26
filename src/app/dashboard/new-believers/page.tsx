@@ -120,12 +120,17 @@ export default function NewBelieversPage() {
     );
   };
 
-  const filtered = believers.filter(
-    (b) =>
-      b.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      b.bacenta.toLowerCase().includes(search.toLowerCase()) ||
-      b.who_brought.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = believers.filter((b) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      b.full_name.toLowerCase().includes(q) ||
+      (b.phone_number && b.phone_number.includes(q)) ||
+      (b.bacenta && b.bacenta.toLowerCase().includes(q)) ||
+      (b.who_brought && b.who_brought.toLowerCase().includes(q)) ||
+      (b.recorder_name && b.recorder_name.toLowerCase().includes(q))
+    );
+  });
 
   const ITEMS_PER_PAGE = 10;
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
@@ -174,7 +179,7 @@ export default function NewBelieversPage() {
         <Search size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
         <input
           type="text"
-          placeholder="Search by name, bacenta, or who brought them..."
+          placeholder="Search by name, phone, bacenta, or who brought them..."
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
