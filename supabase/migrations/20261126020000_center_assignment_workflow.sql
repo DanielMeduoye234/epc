@@ -4,3 +4,4 @@ ALTER TABLE bacentas ALTER COLUMN center_name DROP DEFAULT;
 
 -- Clear any dummy 'Central' placeholders so existing bacentas start as standalone bacentas
 UPDATE bacentas SET center_name = NULL WHERE center_name = 'Central';
+

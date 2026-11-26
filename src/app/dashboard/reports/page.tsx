@@ -13,6 +13,7 @@ interface MembersRow {
   phone_number: string;
   status: string;
   bacenta: string;
+  center?: string;
   date_joined: string;
   birthday: string | null;
 }
@@ -54,6 +55,8 @@ export default function ReportsPage() {
   const [reportType, setReportType] = useState<ReportType>('summary');
   const [dateRange, setDateRange] = useState(getDefaultDateRange);
   const [includeAllMembers, setIncludeAllMembers] = useState(true);
+  const [filterCenter, setFilterCenter] = useState('all');
+  const [bacentas, setBacentas] = useState<{ name: string; center_name: string | null }[]>([]);
   const [generating, setGenerating] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
 
