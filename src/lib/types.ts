@@ -212,5 +212,6 @@ export interface Bacenta {
   leader_name: string | null;
   location: string | null;
   branch_id: string;
+  center_name?: string | null;
   created_at: string;
 }

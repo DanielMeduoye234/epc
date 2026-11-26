@@ -13,6 +13,7 @@ interface Bacenta {
   leader_name: string | null;
   location: string | null;
   branch_id: string;
+  center_name?: string | null;
   created_at: string;
   member_count?: number;
   shepherds?: { id: string; full_name: string }[];
@@ -24,9 +25,9 @@ interface ShepherdOption {
 }
 
 const DEMO_BACENTAS: Bacenta[] = [
-  { id: 'bac-1', name: 'Bacenta Alpha', leader_name: 'Brother Samuel', location: 'Zone A, Lagos', branch_id: 'demo-branch-001', created_at: '2025-06-01T10:00:00Z', member_count: 4, shepherds: [{ id: 'demo-user-001', full_name: 'Shepherd Samuel' }] },
-  { id: 'bac-2', name: 'Bacenta Beta', leader_name: 'Sister Joy', location: 'Zone B, Ikeja', branch_id: 'demo-branch-001', created_at: '2025-06-01T10:00:00Z', member_count: 3, shepherds: [{ id: 'demo-user-002', full_name: 'Shepherd Grace' }] },
-  { id: 'bac-3', name: 'Bacenta Omega', leader_name: 'Brother Daniel', location: 'Zone C, Lekki', branch_id: 'demo-branch-001', created_at: '2025-06-01T10:00:00Z', member_count: 3 },
+  { id: 'bac-1', name: 'Bacenta Alpha', leader_name: 'Brother Samuel', location: 'Zone A, Lagos', branch_id: 'demo-branch-001', center_name: 'Main Center', created_at: '2025-06-01T10:00:00Z', member_count: 4, shepherds: [{ id: 'demo-user-001', full_name: 'Shepherd Samuel' }] },
+  { id: 'bac-2', name: 'Bacenta Beta', leader_name: 'Sister Joy', location: 'Zone B, Ikeja', branch_id: 'demo-branch-001', center_name: 'Main Center', created_at: '2025-06-01T10:00:00Z', member_count: 3, shepherds: [{ id: 'demo-user-002', full_name: 'Shepherd Grace' }] },
+  { id: 'bac-3', name: 'Bacenta Omega', leader_name: 'Brother Daniel', location: 'Zone C, Lekki', branch_id: 'demo-branch-001', center_name: 'Island Center', created_at: '2025-06-01T10:00:00Z', member_count: 3 },
 ];
 
 export default function BacentasPage() {
@@ -37,7 +38,8 @@ export default function BacentasPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [shepherds, setShepherds] = useState<ShepherdOption[]>([]);
-  const [form, setForm] = useState({ name: '', leader_name: '', location: '', shepherd_ids: [] as string[] });
+  const [form, setForm] = useState({ name: '', leader_name: '', location: '', center_name: 'Central', shepherd_ids: [] as string[] });
+  const [selectedCenter, setSelectedCenter] = useState<string>('all');
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [profileBacenta, setProfileBacenta] = useState<Bacenta | null>(null);
@@ -119,13 +121,14 @@ export default function BacentasPage() {
     if (isDemo) {
       const selectedShepherds = shepherds.filter((s) => form.shepherd_ids.includes(s.id));
       if (editingId) {
-        setBacentas(prev => prev.map(b => b.id === editingId ? { ...b, name: form.name, leader_name: form.leader_name || null, location: form.location || null, shepherds: selectedShepherds } : b));
+        setBacentas(prev => prev.map(b => b.id === editingId ? { ...b, name: form.name, leader_name: form.leader_name || null, location: form.location || null, center_name: form.center_name.trim() || 'Central', shepherds: selectedShepherds } : b));
       } else {
         const newBacenta: Bacenta = {
           id: `bac-${Date.now()}`,
           name: form.name,
           leader_name: form.leader_name || null,
           location: form.location || null,
+          center_name: form.center_name.trim() || 'Central',
           branch_id: 'demo-branch-001',
           created_at: new Date().toISOString(),
           member_count: 0,
@@ -144,6 +147,7 @@ export default function BacentasPage() {
         name: form.name,
         leader_name: form.leader_name || null,
         location: form.location || null,
+        center_name: form.center_name.trim() || 'Central',
       }).eq('id', editingId);
 
       if (updateError) {
@@ -202,6 +206,7 @@ export default function BacentasPage() {
         name: form.name,
         leader_name: form.leader_name || null,
         location: form.location || null,
+        center_name: form.center_name.trim() || 'Central',
         branch_id: profile!.branch_id,
       }).select('id').single();
 
@@ -245,13 +250,14 @@ export default function BacentasPage() {
       name: bacenta.name,
       leader_name: bacenta.leader_name || '',
       location: bacenta.location || '',
+      center_name: bacenta.center_name || 'Central',
       shepherd_ids: bacenta.shepherds?.map((s) => s.id) || [],
     });
     setShowForm(true);
   }
 
   function resetForm() {
-    setForm({ name: '', leader_name: '', location: '', shepherd_ids: [] });
+    setForm({ name: '', leader_name: '', location: '', center_name: 'Central', shepherd_ids: [] });
     setEditingId(null);
     setFormError(null);
     setSaving(false);
@@ -267,13 +273,27 @@ export default function BacentasPage() {
     }));
   }
 
+  const existingCenters = useMemo(() => {
+    const set = new Set<string>();
+    bacentas.forEach(b => {
+      const c = (b.center_name || 'Central').trim();
+      if (c) set.add(c);
+    });
+    return Array.from(set).sort();
+  }, [bacentas]);
+
+  const displayedBacentas = useMemo(() => {
+    if (selectedCenter === 'all') return bacentas;
+    return bacentas.filter(b => (b.center_name || 'Central').toLowerCase().trim() === selectedCenter.toLowerCase().trim());
+  }, [bacentas, selectedCenter]);
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-black">Bacentas</h1>
-          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Manage bacenta groups for your branch</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-black">Bacentas & Centers</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Manage bacentas and group them into centers for unified attendance</p>
         </div>
         <button
           onClick={() => { resetForm(); setShowForm(true); }}
@@ -286,7 +306,11 @@ export default function BacentasPage() {
 
       {/* Summary Stats */}
       {!loading && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4">
+            <p className="text-[10px] text-gray-500 uppercase font-medium">Total Centers</p>
+            <p className="text-xl sm:text-2xl font-bold text-indigo-600">{existingCenters.length}</p>
+          </div>
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4">
             <p className="text-[10px] text-gray-500 uppercase font-medium">Total Bacentas</p>
             <p className="text-xl sm:text-2xl font-bold text-orange-600">{bacentas.length}</p>
@@ -295,10 +319,43 @@ export default function BacentasPage() {
             <p className="text-[10px] text-gray-500 uppercase font-medium">Total Members</p>
             <p className="text-xl sm:text-2xl font-bold text-black">{bacentas.reduce((sum, b) => sum + (b.member_count || 0), 0)}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4 col-span-2 sm:col-span-1">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4">
             <p className="text-[10px] text-gray-500 uppercase font-medium">With Shepherd</p>
             <p className="text-xl sm:text-2xl font-bold text-green-600">{bacentas.filter((b) => (b.shepherds || []).length > 0).length}</p>
           </div>
+        </div>
+      )}
+
+      {/* Center Filter Tabs */}
+      {!loading && existingCenters.length > 0 && (
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <button
+            onClick={() => setSelectedCenter('all')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition shrink-0 ${
+              selectedCenter === 'all'
+                ? 'bg-orange-500 text-white shadow-xs'
+                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            All Centers ({bacentas.length})
+          </button>
+          {existingCenters.map((c) => {
+            const count = bacentas.filter(b => (b.center_name || 'Central').toLowerCase().trim() === c.toLowerCase().trim()).length;
+            const isSelected = selectedCenter.toLowerCase().trim() === c.toLowerCase().trim();
+            return (
+              <button
+                key={c}
+                onClick={() => setSelectedCenter(c)}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition shrink-0 ${
+                  isSelected
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+                }`}
+              >
+                Center: {c} ({count})
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -309,7 +366,7 @@ export default function BacentasPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          {bacentas.map((bacenta) => (
+          {displayedBacentas.map((bacenta) => (
             <div
               key={bacenta.id}
               onClick={() => setProfileBacenta(bacenta)}
@@ -322,8 +379,13 @@ export default function BacentasPage() {
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-semibold text-black text-sm sm:text-base truncate">{bacenta.name}</h3>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <span className="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        Center: {bacenta.center_name || 'Central'}
+                      </span>
+                    </div>
                     {bacenta.leader_name && (
-                      <p className="text-xs text-gray-500 truncate">Leader: {bacenta.leader_name}</p>
+                      <p className="text-xs text-gray-500 truncate mt-1">Leader: {bacenta.leader_name}</p>
                     )}
                     <p className="text-xs text-blue-600 mt-0.5 truncate">
                       Shepherd: {bacenta.shepherds?.map((s) => s.full_name).join(', ') || 'Unassigned'}
@@ -414,6 +476,23 @@ export default function BacentasPage() {
                   placeholder="e.g. Zone A, Lagos"
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none text-black"
                 />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Assigned Center</label>
+                <input
+                  type="text"
+                  list="center-suggestions"
+                  value={form.center_name}
+                  onChange={(e) => setForm({ ...form, center_name: e.target.value })}
+                  placeholder="e.g. Central, Main Center, Island Center"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none text-black"
+                />
+                <datalist id="center-suggestions">
+                  {existingCenters.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
+                <p className="text-xs text-gray-400 mt-1">Assign to an existing center or type a new center name to group this bacenta.</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Assigned Shepherds</label>

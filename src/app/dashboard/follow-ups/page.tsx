@@ -6,7 +6,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { FollowUp, FollowUpType, FollowUpStatus } from '@/lib/types';
 import { DEMO_FOLLOWUPS, DEMO_MEMBERS } from '@/lib/demo-data';
 import { isShepherdCareRecord, shepherdBacentaNames } from '@/lib/flock';
-import { Phone, MessageCircle, MapPin, BookOpen, Plus, X, CheckCircle, XCircle, Clock, Pencil, Trash2 } from 'lucide-react';
+import { Phone, MessageCircle, MapPin, BookOpen, Plus, X, CheckCircle, XCircle, Clock, Pencil, Trash2, Search } from 'lucide-react';
 
 export default function FollowUpsPage() {
   const { profile, isDemo } = useAuth();
@@ -16,6 +16,9 @@ export default function FollowUpsPage() {
   const [showForm, setShowForm] = useState(false);
   const [editRecord, setEditRecord] = useState<FollowUp | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | FollowUpStatus>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | FollowUpType>('all');
 
   useEffect(() => {
     if (profile) {
@@ -105,6 +108,18 @@ export default function FollowUpsPage() {
 
   const deletingRecord = followUps.find(f => f.id === deleteId);
 
+  const filteredFollowUps = followUps.filter((fu) => {
+    const q = search.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      (fu.member_name && fu.member_name.toLowerCase().includes(q)) ||
+      (fu.notes && fu.notes.toLowerCase().includes(q)) ||
+      (fu.shepherd_name && fu.shepherd_name.toLowerCase().includes(q));
+    const matchesStatus = statusFilter === 'all' || fu.status === statusFilter;
+    const matchesType = typeFilter === 'all' || fu.type === typeFilter;
+    return matchesSearch && matchesStatus && matchesType;
+  });
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
@@ -133,12 +148,24 @@ export default function FollowUpsPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-        <h3 className="font-semibold text-black mb-3 sm:mb-4 text-sm sm:text-base">Follow-Up History</h3>
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <h3 className="font-semibold text-black text-sm sm:text-base">Follow-Up History</h3>
+          <div className="relative sm:w-64">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search by member or notes..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 outline-none text-black"
+            />
+          </div>
+        </div>
         <div className="space-y-4">
-          {followUps.map((fu, idx) => (
+          {filteredFollowUps.map((fu, idx) => (
             <div key={fu.id} className="relative flex gap-2.5 sm:gap-3">
-              {idx < followUps.length - 1 && (
+              {idx < filteredFollowUps.length - 1 && (
                 <div className="absolute left-[15px] top-8 bottom-0 w-0.5 bg-gray-200" />
               )}
               <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0 z-10">
@@ -172,7 +199,7 @@ export default function FollowUpsPage() {
               </div>
             </div>
           ))}
-          {followUps.length === 0 && (
+          {filteredFollowUps.length === 0 && (
             <div className="text-center py-8 text-gray-400 text-sm">
               No follow-ups logged yet. Start tracking your outreach!
             </div>

@@ -358,6 +358,7 @@ export default function AttendancePage() {
   const now = new Date();
   const [trackerYear, setTrackerYear] = useState(now.getFullYear());
   const [trackerMonth, setTrackerMonth] = useState(now.getMonth());
+  const [selectedCenter, setSelectedCenter] = useState('all');
   const [trackerBacenta, setTrackerBacenta] = useState('all');
   const [trackerSearch, setTrackerSearch] = useState('');
   const [selectedSunday, setSelectedSunday] = useState('');
@@ -942,11 +943,41 @@ export default function AttendancePage() {
     return archivedAttendancePeople.filter((m) => !activeIds.has(m.id));
   }, [members, archivedAttendancePeople]);
 
+  const centerNames = useMemo(() => {
+    const set = new Set<string>();
+    bacentas.forEach(b => {
+      const c = (b.center_name || 'Central').trim();
+      if (c) set.add(c);
+    });
+    return Array.from(set).sort();
+  }, [bacentas]);
+
+  const bacentaToCenter = useMemo(() => {
+    const map = new Map<string, string>();
+    bacentas.forEach(b => {
+      map.set(b.name.toLowerCase().trim(), (b.center_name || 'Central').trim());
+    });
+    return map;
+  }, [bacentas]);
+
+  const availableTrackerBacentas = useMemo(() => {
+    if (selectedCenter === 'all') return allBacentas;
+    return allBacentas.filter(b => {
+      const c = bacentaToCenter.get(b.toLowerCase().trim()) || 'Central';
+      return c.toLowerCase().trim() === selectedCenter.toLowerCase().trim();
+    });
+  }, [allBacentas, selectedCenter, bacentaToCenter]);
+
   const trackerMembers = useMemo(() => {
     const base = [...members, ...resolvedArchivedAttendancePeople];
-    if (trackerBacenta === 'all') return base;
-    return base.filter((m) => m.bacenta === trackerBacenta);
-  }, [members, resolvedArchivedAttendancePeople, trackerBacenta]);
+    return base.filter((m) => {
+      const mBac = (m.bacenta || '').toLowerCase().trim();
+      const mCenter = (bacentaToCenter.get(mBac) || 'Central').toLowerCase().trim();
+      const matchesCenter = selectedCenter === 'all' || mCenter === selectedCenter.toLowerCase().trim();
+      const matchesBacenta = trackerBacenta === 'all' || m.bacenta === trackerBacenta;
+      return matchesCenter && matchesBacenta;
+    });
+  }, [members, resolvedArchivedAttendancePeople, selectedCenter, trackerBacenta, bacentaToCenter]);
 
   const filteredTrackerMembers = useMemo(() => {
     return trackerMembers.filter((m) => {
@@ -988,9 +1019,13 @@ export default function AttendancePage() {
   }, [trackerMembers, selectedSunday, attendanceMap]);
 
   const sundayRecords = useMemo(() => {
-    const scopedMembers = [...members, ...resolvedArchivedAttendancePeople].filter(
-      (m) => trackerBacenta === 'all' || m.bacenta === trackerBacenta
-    );
+    const scopedMembers = [...members, ...resolvedArchivedAttendancePeople].filter((m) => {
+      const mBac = (m.bacenta || '').toLowerCase().trim();
+      const mCenter = (bacentaToCenter.get(mBac) || 'Central').toLowerCase().trim();
+      const matchesCenter = selectedCenter === 'all' || mCenter === selectedCenter.toLowerCase().trim();
+      const matchesBacenta = trackerBacenta === 'all' || m.bacenta === trackerBacenta;
+      return matchesCenter && matchesBacenta;
+    });
     return sundays.map((s) => {
       const dayKey = toDateStr(s);
       const present = scopedMembers.filter((m) => (attendanceMap[m.id] || {})[dayKey] === true).length;
@@ -1005,7 +1040,7 @@ export default function AttendancePage() {
         attendanceRate: total > 0 ? Math.round((present / total) * 100) : 0,
       };
     });
-  }, [sundays, members, resolvedArchivedAttendancePeople, trackerBacenta, attendanceMap]);
+  }, [sundays, members, resolvedArchivedAttendancePeople, selectedCenter, trackerBacenta, attendanceMap, bacentaToCenter]);
 
   // Handle Add Sheep/Member
   async function handleAddMember(e: React.FormEvent) {
@@ -1376,12 +1411,23 @@ export default function AttendancePage() {
             </div>
 
             <select
+              value={selectedCenter}
+              onChange={(e) => { setSelectedCenter(e.target.value); setTrackerBacenta('all'); }}
+              className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-black outline-none focus:ring-2 focus:ring-orange-500 font-medium"
+            >
+              <option value="all">All Centers</option>
+              {centerNames.map((c) => (
+                <option key={c} value={c}>Center: {c}</option>
+              ))}
+            </select>
+
+            <select
               value={trackerBacenta}
               onChange={(e) => setTrackerBacenta(e.target.value)}
               className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-black outline-none focus:ring-2 focus:ring-orange-500"
             >
-              <option value="all">All Flock Bacentas</option>
-              {allBacentas.map((b) => (
+              <option value="all">{selectedCenter === 'all' ? 'All Flock Bacentas' : `All ${selectedCenter} Bacentas`}</option>
+              {availableTrackerBacentas.map((b) => (
                 <option key={b} value={b}>{b}</option>
               ))}
             </select>
@@ -1667,12 +1713,23 @@ export default function AttendancePage() {
             </div>
 
             <select
+              value={selectedCenter}
+              onChange={(e) => { setSelectedCenter(e.target.value); setTrackerBacenta('all'); }}
+              className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-black outline-none focus:ring-2 focus:ring-orange-500 font-medium"
+            >
+              <option value="all">All Centers</option>
+              {centerNames.map((c) => (
+                <option key={c} value={c}>Center: {c}</option>
+              ))}
+            </select>
+
+            <select
               value={trackerBacenta}
               onChange={(e) => setTrackerBacenta(e.target.value)}
               className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-black outline-none focus:ring-2 focus:ring-orange-500"
             >
-              <option value="all">All Flock Bacentas</option>
-              {allBacentas.map((b) => (
+              <option value="all">{selectedCenter === 'all' ? 'All Flock Bacentas' : `All ${selectedCenter} Bacentas`}</option>
+              {availableTrackerBacentas.map((b) => (
                 <option key={b} value={b}>{b}</option>
               ))}
             </select>
