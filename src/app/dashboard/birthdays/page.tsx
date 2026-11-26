@@ -55,9 +55,17 @@ export default function BirthdaysPage() {
   async function sendBirthdayMessage(memberId: string) {
     setSendingId(memberId);
     setNotice(null);
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
     const response = await fetch('/api/birthdays/send', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
+      credentials: 'include',
       body: JSON.stringify({ member_id: memberId }),
     });
     const body = await response.json().catch(() => ({}));
@@ -79,40 +87,40 @@ export default function BirthdaysPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-black flex items-center gap-2">
-            <Gift className="text-orange-500" size={26} />
+          <h1 className="text-xl sm:text-2xl font-bold text-black flex items-center gap-2">
+            <Gift className="text-orange-500 shrink-0" size={24} />
             Birthdays
           </h1>
-          <p className="text-gray-500 mt-1">Record member birthdays and send WhatsApp greetings from Bishop Alex Kofi Opata</p>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Record member birthdays and send WhatsApp greetings</p>
         </div>
-        <div className="rounded-xl bg-orange-50 border border-orange-100 px-4 py-3 text-orange-700 text-sm font-semibold">
+        <div className="self-start sm:self-auto rounded-xl bg-orange-50 border border-orange-100 px-3 py-1.5 sm:px-4 sm:py-2.5 text-orange-700 text-xs sm:text-sm font-semibold shadow-2xs">
           {todayBirthdays.length} birthday{todayBirthdays.length === 1 ? '' : 's'} today
         </div>
       </div>
 
       {notice && (
-        <div className={`rounded-xl border px-4 py-3 text-sm ${notice.type === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+        <div className={`rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm ${notice.type === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
           {notice.message}
         </div>
       )}
 
-      <div className="grid lg:grid-cols-[1fr_0.85fr] gap-5">
-        <section className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="p-5 border-b border-gray-100 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+      <div className="grid lg:grid-cols-[1fr_0.85fr] gap-4 sm:gap-5">
+        <section className="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
+          <div className="p-3.5 sm:p-5 border-b border-gray-100 flex flex-col sm:flex-row gap-2.5 sm:gap-3 sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-bold text-black">Member birthday list</h2>
-              <p className="text-sm text-gray-500">Today first, then upcoming birthdays</p>
+              <h2 className="text-sm sm:text-base font-bold text-black">Member birthday list</h2>
+              <p className="text-xs sm:text-sm text-gray-500">Today first, then upcoming birthdays</p>
             </div>
             <div className="relative sm:w-72">
-              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search member or bacenta"
-                className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-black outline-none focus:ring-2 focus:ring-orange-500"
+                placeholder="Search member or bacenta..."
+                className="w-full pl-9 pr-3.5 py-2 border border-gray-200 rounded-xl text-black text-xs sm:text-sm outline-none focus:ring-2 focus:ring-orange-500"
               />
             </div>
           </div>
@@ -121,26 +129,26 @@ export default function BirthdaysPage() {
             {sortedMembers.map((member) => {
               const isToday = isBirthdayToday(member.birthday);
               return (
-                <div key={member.id} className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-orange-50/40 transition">
-                  <div>
+                <div key={member.id} className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 hover:bg-orange-50/40 transition">
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <p className="font-semibold text-black">{member.full_name}</p>
-                      {isToday && <span className="text-[10px] font-bold text-orange-700 bg-orange-100 rounded-full px-2 py-0.5">TODAY</span>}
+                      <p className="font-semibold text-black text-sm sm:text-base truncate">{member.full_name}</p>
+                      {isToday && <span className="text-[10px] font-bold text-orange-700 bg-orange-100 rounded-full px-2 py-0.5 shrink-0">TODAY</span>}
                     </div>
-                    <p className="text-sm text-gray-500">{member.bacenta} · {member.nextBirthday.toLocaleDateString('en', { month: 'long', day: 'numeric' })}</p>
+                    <p className="text-xs sm:text-sm text-gray-500 truncate">{member.bacenta} · {member.nextBirthday.toLocaleDateString('en', { month: 'long', day: 'numeric' })}</p>
                   </div>
                   <button
                     onClick={() => sendBirthdayMessage(member.id)}
                     disabled={sendingId === member.id || !member.phone_number}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-green-600 text-white text-sm font-semibold hover:bg-green-700 transition disabled:opacity-50"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-green-600 text-white text-xs sm:text-sm font-semibold hover:bg-green-700 transition disabled:opacity-50 shrink-0 shadow-2xs"
                   >
-                    {sendingId === member.id ? 'Sending...' : <><Send size={15} /> Send WhatsApp</>}
+                    {sendingId === member.id ? 'Sending...' : <><Send size={14} /> Send WhatsApp</>}
                   </button>
                 </div>
               );
             })}
             {sortedMembers.length === 0 && (
-              <div className="text-center py-12 text-gray-400">No birthdays recorded yet.</div>
+              <div className="text-center py-10 text-gray-400 text-xs sm:text-sm">No birthdays recorded yet.</div>
             )}
           </div>
         </section>

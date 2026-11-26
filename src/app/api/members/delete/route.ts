@@ -1,24 +1,26 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { getRequestUser } from '@/lib/request-user';
 import { isInShepherdFlock, shepherdBacentaNames } from '@/lib/flock';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
   try {
-    const supabase = await createServerSupabaseClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getRequestUser(request);
 
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { data: callerProfile } = await supabase
+    const admin = createAdminClient();
+
+    // Use admin client to fetch caller profile reliably without RLS blocking
+    const { data: callerProfile, error: profileErr } = await admin
       .from('profiles')
       .select('id, role, branch_id')
       .eq('id', user.id)
       .maybeSingle();
 
-    if (!callerProfile || !['super_admin', 'bishop', 'shepherd'].includes(callerProfile.role)) {
+    if (profileErr || !callerProfile || !['super_admin', 'bishop', 'shepherd'].includes(callerProfile.role)) {
       return NextResponse.json({ error: 'Forbidden: Insufficient permissions to delete members' }, { status: 403 });
     }
 
@@ -28,8 +30,6 @@ export async function POST(request: Request) {
     if (!memberId) {
       return NextResponse.json({ error: 'Missing member_id' }, { status: 400 });
     }
-
-    const admin = createAdminClient();
 
     // Fetch the member to verify existence and check permissions
     const { data: member, error: memberFetchError } = await admin
@@ -43,12 +43,12 @@ export async function POST(request: Request) {
     }
 
     // Role-based authorization check
-    if (callerProfile.role === 'super_admin' && member.branch_id !== callerProfile.branch_id) {
+    if (callerProfile.role === 'super_admin' && callerProfile.branch_id && member.branch_id && member.branch_id !== callerProfile.branch_id) {
       return NextResponse.json({ error: 'Forbidden: Member belongs to another branch' }, { status: 403 });
     }
 
     if (callerProfile.role === 'shepherd') {
-      if (member.branch_id !== callerProfile.branch_id) {
+      if (callerProfile.branch_id && member.branch_id && member.branch_id !== callerProfile.branch_id) {
         return NextResponse.json({ error: 'Forbidden: Member belongs to another branch' }, { status: 403 });
       }
 

@@ -2,24 +2,46 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createClient, type User } from '@supabase/supabase-js';
 
 export async function getRequestUser(request: Request): Promise<User | null> {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (user) return user;
+  try {
+    const supabase = await createServerSupabaseClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) return user;
+  } catch {
+    // Cookie store / SSR client might throw in certain runtime contexts
+  }
 
-  const authorization = request.headers.get('authorization');
-  if (!authorization?.startsWith('Bearer ')) return null;
+  const authHeader = request.headers.get('authorization') || request.headers.get('Authorization');
+  const token = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
+  if (!token) return null;
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !anon) return null;
+  if (!url) return null;
 
-  const tokenClient = createClient(url, anon, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
-  const { data } = await tokenClient.auth.getUser(authorization.slice(7));
-  return data.user ?? null;
+  if (anon) {
+    try {
+      const tokenClient = createClient(url, anon, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+      const { data, error } = await tokenClient.auth.getUser(token);
+      if (!error && data?.user) return data.user;
+    } catch {}
+  }
+
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (serviceKey) {
+    try {
+      const adminClient = createClient(url, serviceKey, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+      const { data, error } = await adminClient.auth.getUser(token);
+      if (!error && data?.user) return data.user;
+    } catch {}
+  }
+
+  return null;
 }
 
 export const SELF_SIGNUP_ROLES = ['super_admin', 'shepherd', 'recorder'] as const;

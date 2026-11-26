@@ -265,16 +265,16 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-black flex items-center gap-2">
-          <FileText className="text-orange-500" size={26} />
+        <h1 className="text-xl sm:text-2xl font-bold text-black flex items-center gap-2">
+          <FileText className="text-orange-500" size={24} />
           Reports & Export
         </h1>
-        <p className="text-gray-500 mt-1">
+        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
           Generate and download {isDemo ? 'demo' : 'branch-specific'} church reports
         </p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
         {([
           { key: 'summary', label: 'Summary', icon: TrendingUp, desc: 'Overall branch metrics' },
           { key: 'members', label: 'Members', icon: Users, desc: 'Branch member list' },
@@ -284,22 +284,22 @@ export default function ReportsPage() {
           <button
             key={item.key}
             onClick={() => setReportType(item.key)}
-            className={`p-4 rounded-xl border text-left transition ${
+            className={`p-3 sm:p-4 rounded-xl border text-left transition ${
               reportType === item.key
-                ? 'border-orange-500 bg-orange-50 shadow-sm'
+                ? 'border-orange-500 bg-orange-50 shadow-xs'
                 : 'border-gray-200 bg-white hover:border-orange-300'
             }`}
           >
-            <item.icon size={20} className={reportType === item.key ? 'text-orange-500' : 'text-gray-400'} />
-            <p className="font-medium text-black text-sm mt-2">{item.label}</p>
-            <p className="text-[10px] text-gray-500 mt-0.5">{item.desc}</p>
+            <item.icon size={18} className={`sm:w-5 sm:h-5 ${reportType === item.key ? 'text-orange-500' : 'text-gray-400'}`} />
+            <p className="font-semibold text-black text-xs sm:text-sm mt-1.5 sm:mt-2">{item.label}</p>
+            <p className="text-[10px] text-gray-500 mt-0.5 line-clamp-1">{item.desc}</p>
           </button>
         ))}
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
         <h3 className="font-semibold text-black mb-3 text-sm">Report Period</h3>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
           <div>
             <label className="text-xs text-gray-500">From</label>
             <input
@@ -338,12 +338,12 @@ export default function ReportsPage() {
       <button
         onClick={generateCSV}
         disabled={generating || (!isDemo && !profile?.branch_id)}
-        className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-linear-to-r from-orange-400 to-orange-600 text-white font-medium rounded-xl hover:from-orange-500 hover:to-orange-700 transition disabled:opacity-50"
+        className="w-full flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 bg-gradient-to-r from-orange-400 to-orange-600 text-white font-medium rounded-xl hover:from-orange-500 hover:to-orange-700 transition disabled:opacity-50 text-sm shadow-xs active:scale-[0.99]"
       >
         {generating ? (
           <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
         ) : (
-          <Download size={20} />
+          <Download size={18} />
         )}
         {generating ? 'Generating...' : `Download ${reportType.replace('_', ' ')} report (CSV)`}
       </button>

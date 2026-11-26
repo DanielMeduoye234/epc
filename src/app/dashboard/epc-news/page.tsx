@@ -74,18 +74,18 @@ export default function EpcNewsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-black">EPC News</h1>
-          <p className="text-gray-500 mt-1">Send broadcasts to members via WhatsApp</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-black">EPC News</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Send broadcasts to members via WhatsApp</p>
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white font-medium rounded-lg hover:from-orange-500 hover:to-orange-700 transition"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:from-orange-500 hover:to-orange-700 transition shadow-2xs"
         >
-          <Plus size={20} />
+          <Plus size={18} />
           New Broadcast
         </button>
       </div>
@@ -93,23 +93,23 @@ export default function EpcNewsPage() {
       {!isDemo && <WhatsAppTemplatesPanel />}
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
         <QuickAction
           title="Service Reminder"
           description="Remind everyone about upcoming service"
-          icon={<Megaphone size={24} className="text-orange-500" />}
+          icon={<Megaphone size={22} className="text-orange-500" />}
           onClick={() => setShowForm(true)}
         />
         <QuickAction
           title="Check-up Message"
           description="Send a caring message to new believers"
-          icon={<Send size={24} className="text-orange-500" />}
+          icon={<Send size={22} className="text-orange-500" />}
           onClick={() => setShowForm(true)}
         />
         <QuickAction
           title="Event Announcement"
           description="Announce an upcoming event with image"
-          icon={<ImageIcon size={24} className="text-orange-500" />}
+          icon={<ImageIcon size={22} className="text-orange-500" />}
           onClick={() => setShowForm(true)}
         />
       </div>
@@ -205,7 +205,11 @@ function WhatsAppTemplatesPanel() {
 
   async function loadTemplates() {
     setLoading(true);
-    const response = await fetch('/api/whatsapp/templates');
+    const { data: sessionData } = await createClient().auth.getSession();
+    const token = sessionData?.session?.access_token;
+    const headers: Record<string, string> = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const response = await fetch('/api/whatsapp/templates', { headers, credentials: 'include' });
     const data = await response.json();
     if (!response.ok) {
       setNotice({ type: 'error', text: data.error || 'Could not load templates from Meta.' });
@@ -223,7 +227,11 @@ function WhatsAppTemplatesPanel() {
 
   async function submitRecommended() {
     setSubmitting(true);
-    const response = await fetch('/api/whatsapp/templates', { method: 'POST' });
+    const { data: sessionData } = await createClient().auth.getSession();
+    const token = sessionData?.session?.access_token;
+    const headers: Record<string, string> = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const response = await fetch('/api/whatsapp/templates', { method: 'POST', headers, credentials: 'include' });
     const data = await response.json();
     setSubmitting(false);
     if (!response.ok) {
@@ -365,15 +373,22 @@ function BroadcastForm({
   });
 
   useEffect(() => {
-    fetch('/api/whatsapp/templates')
-      .then((r) => r.json())
-      .then((data) => {
+    (async () => {
+      try {
+        const { data: sessionData } = await createClient().auth.getSession();
+        const token = sessionData?.session?.access_token;
+        const headers: Record<string, string> = {};
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        const r = await fetch('/api/whatsapp/templates', { headers, credentials: 'include' });
+        const data = await r.json();
         const approved = ((data.templates || []) as MetaTemplate[]).filter(
           (t) => t.status?.toUpperCase() === 'APPROVED'
         );
         setApprovedTemplates(approved);
-      })
-      .catch(() => setApprovedTemplates([]));
+      } catch {
+        setApprovedTemplates([]);
+      }
+    })();
   }, []);
 
   // Message templates
@@ -412,9 +427,15 @@ function BroadcastForm({
     setLoading(true);
     setError('');
 
+    const { data: sessionData } = await createClient().auth.getSession();
+    const token = sessionData?.session?.access_token;
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
     const response = await fetch('/api/broadcast', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
+      credentials: 'include',
       body: JSON.stringify({
         ...form,
         branch_id: branchId,
@@ -438,13 +459,13 @@ function BroadcastForm({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-black">New Broadcast</h2>
-          <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded">
-            <X size={20} className="text-gray-500" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4">
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-xs" onClick={onClose} />
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-4 sm:p-6 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 className="text-base sm:text-xl font-bold text-black">New Broadcast</h2>
+          <button onClick={onClose} aria-label="Close modal" className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition">
+            <X size={18} />
           </button>
         </div>
 

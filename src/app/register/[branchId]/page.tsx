@@ -161,27 +161,27 @@ export default function BranchRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-gray-50 py-5 px-3 sm:py-8 sm:px-4">
       <div className="max-w-md mx-auto">
-        <div className="text-center mb-6">
-          <div className="w-14 h-14 mx-auto bg-linear-to-br from-orange-400 to-orange-600 rounded-2xl flex items-center justify-center mb-3">
-            <Church size={26} className="text-white" />
+        <div className="text-center mb-5 sm:mb-6">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl flex items-center justify-center mb-2.5 sm:mb-3 shadow-2xs">
+            <Church size={22} className="text-white sm:w-[26px] sm:h-[26px]" />
           </div>
-          <h1 className="text-xl font-bold text-black">{branch.name}</h1>
-          {branch.location && <p className="text-sm text-gray-500">{branch.location}</p>}
-          <p className="text-sm text-gray-500 mt-2">Fill in your details to register with this branch</p>
+          <h1 className="text-lg sm:text-xl font-bold text-black">{branch.name}</h1>
+          {branch.location && <p className="text-xs sm:text-sm text-gray-500">{branch.location}</p>}
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">Fill in your details to register with this branch</p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100">
-          <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        <div className="bg-white rounded-2xl shadow-xs border border-gray-100">
+          <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-3.5 sm:space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Full Name *</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Full Name *</label>
               <input
                 required
                 type="text"
                 value={form.full_name}
                 onChange={e => setForm(p => ({ ...p, full_name: e.target.value }))}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-black text-sm focus:ring-2 focus:ring-orange-500 outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-black text-sm focus:ring-2 focus:ring-orange-500 outline-none"
                 placeholder="e.g. John Akpan"
               />
             </div>

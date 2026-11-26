@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { MessageCircle, Send, Sparkles, X } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
+import { createClient } from '@/lib/supabase/client';
 import { suggestionsForRole } from '@/lib/assistant/suggestions';
 import type { AssistantLink } from '@/lib/assistant/knowledge';
 
@@ -91,9 +92,20 @@ export default function AssistantWidget() {
         .filter((m) => m.id !== 'welcome')
         .map((m) => ({ role: m.role, content: m.content }));
 
+      const supabase = createClient();
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
       const res = await fetch('/api/assistant/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
+        credentials: 'include',
         body: JSON.stringify({ message: question, history, path: pathname }),
       });
       const data = await res.json();
@@ -126,30 +138,40 @@ export default function AssistantWidget() {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="fixed bottom-5 right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full bg-orange-600 text-white transition hover:bg-orange-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+        className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[60] flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-orange-600 text-white shadow-lg transition hover:bg-orange-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
         aria-label={open ? 'Close assistant' : 'Open Everything by Prayer Assistant'}
         aria-expanded={open}
       >
-        {open ? <X size={22} /> : <MessageCircle size={22} />}
+        {open ? <X size={20} className="sm:w-[22px] sm:h-[22px]" /> : <MessageCircle size={20} className="sm:w-[22px] sm:h-[22px]" />}
       </button>
 
       {open && (
         <section
-          className="fixed bottom-24 right-5 z-[60] flex w-[min(100vw-2rem,380px)] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white"
+          className="fixed bottom-18 right-2 sm:bottom-24 sm:right-5 z-[60] flex w-[calc(100vw-1rem)] sm:w-[380px] max-w-[380px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200"
           role="dialog"
           aria-modal="false"
           aria-labelledby="ebp-assistant-title"
         >
-          <header className="flex items-start gap-3 border-b border-gray-100 bg-orange-50 px-4 py-3">
-            <span className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-orange-600 text-white">
-              <Sparkles size={16} />
-            </span>
-            <div className="min-w-0">
-              <h2 id="ebp-assistant-title" className="text-sm font-semibold text-black">
-                Everything by Prayer Assistant
-              </h2>
-              <p className="text-xs text-gray-600">Ask how to use the dashboard, or look up live branch data.</p>
+          <header className="flex items-center justify-between border-b border-gray-100 bg-orange-50 px-3.5 py-2.5 sm:px-4 sm:py-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-orange-600 text-white shrink-0">
+                <Sparkles size={14} className="sm:w-4 sm:h-4" />
+              </span>
+              <div className="min-w-0">
+                <h2 id="ebp-assistant-title" className="text-xs sm:text-sm font-semibold text-black truncate">
+                  Everything by Prayer Assistant
+                </h2>
+                <p className="text-[11px] sm:text-xs text-gray-600 truncate">Ask anything or look up live data</p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="p-1 text-gray-400 hover:text-gray-700 hover:bg-orange-100/60 rounded-lg transition shrink-0 ml-1"
+              aria-label="Close assistant"
+            >
+              <X size={16} />
+            </button>
           </header>
 
           <div ref={listRef} className="max-h-[min(60vh,420px)] space-y-3 overflow-y-auto px-4 py-3">

@@ -1,15 +1,17 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { getRequestUser } from '@/lib/request-user';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
   // Verify the caller is an authenticated super_admin or bishop
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getRequestUser(request);
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  const { data: callerProfile } = await supabase
+
+  const admin = createAdminClient();
+
+  const { data: callerProfile } = await admin
     .from('profiles')
     .select('role, branch_id')
     .eq('id', user.id)
@@ -26,7 +28,7 @@ export async function POST(request: Request) {
 
   const resolvedBranchId = branch_id || callerProfile.branch_id;
   if (bacenta_id) {
-    const { data: bacenta } = await supabase
+    const { data: bacenta } = await admin
       .from('bacentas')
       .select('id')
       .eq('id', bacenta_id)
@@ -37,8 +39,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Selected bacenta does not belong to this branch' }, { status: 400 });
     }
   }
-
-  const admin = createAdminClient();
 
   // Create auth user without sending email confirmation
   const { data: newUser, error: createError } = await admin.auth.admin.createUser({

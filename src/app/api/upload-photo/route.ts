@@ -1,16 +1,17 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { getRequestUser } from '@/lib/request-user';
 import { NextResponse } from 'next/server';
 import { uploadMemberPhoto, MAX_PHOTO_BYTES } from '@/lib/photo-storage';
 
 // Authenticated endpoint: uploads a member photo for the caller's branch and
 // returns its public URL. Used by the dashboard's Add Member modal.
 export async function POST(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getRequestUser(request);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const { data: profile } = await supabase
+  const admin = createAdminClient();
+
+  const { data: profile } = await admin
     .from('profiles')
     .select('branch_id')
     .eq('id', user.id)

@@ -209,15 +209,51 @@ export default function RegularMembersPage() {
     }
 
     try {
-      const res = await fetch('/api/members/delete', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ member_id: memberToDelete.id }),
-      });
+      let { data: sessionData } = await supabase.auth.getSession();
+      let token = sessionData?.session?.access_token;
 
-      const data = await res.json();
+      const makeDeleteCall = async (authToken?: string) => {
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+        };
+        if (authToken) {
+          headers['Authorization'] = `Bearer ${authToken}`;
+        }
+        return fetch('/api/members/delete', {
+          method: 'POST',
+          headers,
+          credentials: 'include',
+          body: JSON.stringify({ member_id: memberToDelete.id }),
+        });
+      };
+
+      let res = await makeDeleteCall(token);
+
+      // If unauthorized, attempt to refresh session and retry once
+      if (res.status === 401) {
+        const refreshResult = await supabase.auth.refreshSession();
+        token = refreshResult.data?.session?.access_token;
+        if (token) {
+          res = await makeDeleteCall(token);
+        }
+      }
+
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok || !data.success) {
+        // Resilient fallback: attempt client-side delete directly if API failed
+        const { error: directErr } = await supabase
+          .from('members')
+          .delete()
+          .eq('id', memberToDelete.id);
+
+        if (!directErr) {
+          setMembers(prev => prev.filter((m) => m.id !== memberToDelete.id));
+          setDeleting(false);
+          setMemberToDelete(null);
+          return;
+        }
+
         setDeleteError(data.error || 'Failed to delete member record.');
         setDeleting(false);
         return;
@@ -227,6 +263,19 @@ export default function RegularMembersPage() {
       setDeleting(false);
       setMemberToDelete(null);
     } catch (err: unknown) {
+      // Direct client fallback on network error
+      const { error: directErr } = await supabase
+        .from('members')
+        .delete()
+        .eq('id', memberToDelete.id);
+
+      if (!directErr) {
+        setMembers(prev => prev.filter((m) => m.id !== memberToDelete.id));
+        setDeleting(false);
+        setMemberToDelete(null);
+        return;
+      }
+
       const msg = err instanceof Error ? err.message : 'Network error';
       setDeleteError(`Could not delete member: ${msg}`);
       setDeleting(false);

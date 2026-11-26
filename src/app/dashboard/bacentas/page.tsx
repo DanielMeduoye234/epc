@@ -270,14 +270,14 @@ export default function BacentasPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-black">Bacentas</h1>
-          <p className="text-gray-500 mt-1">Manage bacenta groups for your branch</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-black">Bacentas</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Manage bacenta groups for your branch</p>
         </div>
         <button
           onClick={() => { resetForm(); setShowForm(true); }}
-          className="flex items-center gap-2 px-4 py-2.5 bg-linear-to-r from-orange-400 to-orange-600 text-white rounded-lg hover:from-orange-500 hover:to-orange-700 transition font-medium"
+          className="w-full sm:w-auto justify-center flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white rounded-lg hover:from-orange-500 hover:to-orange-700 transition font-medium text-sm shadow-xs"
         >
           <Plus size={18} />
           Add Bacenta
@@ -286,18 +286,18 @@ export default function BacentasPage() {
 
       {/* Summary Stats */}
       {!loading && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-            <p className="text-[10px] text-gray-500 uppercase">Total Bacentas</p>
-            <p className="text-2xl font-bold text-orange-600">{bacentas.length}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4">
+            <p className="text-[10px] text-gray-500 uppercase font-medium">Total Bacentas</p>
+            <p className="text-xl sm:text-2xl font-bold text-orange-600">{bacentas.length}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-            <p className="text-[10px] text-gray-500 uppercase">Total Members</p>
-            <p className="text-2xl font-bold text-black">{bacentas.reduce((sum, b) => sum + (b.member_count || 0), 0)}</p>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4">
+            <p className="text-[10px] text-gray-500 uppercase font-medium">Total Members</p>
+            <p className="text-xl sm:text-2xl font-bold text-black">{bacentas.reduce((sum, b) => sum + (b.member_count || 0), 0)}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 col-span-2 sm:col-span-1">
-            <p className="text-[10px] text-gray-500 uppercase">With Shepherd</p>
-            <p className="text-2xl font-bold text-green-600">{bacentas.filter((b) => (b.shepherds || []).length > 0).length}</p>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4 col-span-2 sm:col-span-1">
+            <p className="text-[10px] text-gray-500 uppercase font-medium">With Shepherd</p>
+            <p className="text-xl sm:text-2xl font-bold text-green-600">{bacentas.filter((b) => (b.shepherds || []).length > 0).length}</p>
           </div>
         </div>
       )}
@@ -308,49 +308,51 @@ export default function BacentasPage() {
           <div className="w-8 h-8 border-4 border-orange-400 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {bacentas.map((bacenta) => (
             <div
               key={bacenta.id}
               onClick={() => setProfileBacenta(bacenta)}
-              className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition cursor-pointer"
+              className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-5 hover:shadow-md transition cursor-pointer"
             >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center">
-                    <FolderTree size={20} className="text-orange-600" />
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-orange-100 flex items-center justify-center shrink-0">
+                    <FolderTree size={18} className="sm:w-5 sm:h-5 text-orange-600" />
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-black">{bacenta.name}</h3>
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-black text-sm sm:text-base truncate">{bacenta.name}</h3>
                     {bacenta.leader_name && (
-                      <p className="text-xs text-gray-500">Leader: {bacenta.leader_name}</p>
+                      <p className="text-xs text-gray-500 truncate">Leader: {bacenta.leader_name}</p>
                     )}
-                    <p className="text-xs text-blue-600 mt-0.5">
+                    <p className="text-xs text-blue-600 mt-0.5 truncate">
                       Shepherd: {bacenta.shepherds?.map((s) => s.full_name).join(', ') || 'Unassigned'}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 shrink-0">
                   <button
                     onClick={(e) => { e.stopPropagation(); startEdit(bacenta); }}
-                    className="p-1.5 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-md transition"
+                    className="p-1.5 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition"
+                    title="Edit"
                   >
                     <Edit2 size={14} />
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); handleDelete(bacenta.id); }}
-                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition"
+                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                    title="Delete"
                   >
                     <Trash2 size={14} />
                   </button>
                 </div>
               </div>
-              <div className="mt-4 flex items-center justify-between">
-                {bacenta.location && (
-                  <p className="text-xs text-gray-400">{bacenta.location}</p>
-                )}
-                <div className="flex items-center gap-1 text-sm text-gray-600 ml-auto">
-                  <Users size={14} />
+              <div className="mt-3.5 sm:mt-4 flex items-center justify-between text-xs pt-2.5 border-t border-gray-50">
+                {bacenta.location ? (
+                  <p className="text-gray-400 truncate max-w-[160px] sm:max-w-[200px]">{bacenta.location}</p>
+                ) : <span />}
+                <div className="flex items-center gap-1 text-gray-600 font-medium ml-auto">
+                  <Users size={13} />
                   <span>{bacenta.member_count || 0} members</span>
                 </div>
               </div>
@@ -366,17 +368,17 @@ export default function BacentasPage() {
 
       {/* Add/Edit Form Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-black">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90dvh] overflow-y-auto">
+            <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-100">
+              <h2 className="text-base sm:text-lg font-bold text-black">
                 {editingId ? 'Edit Bacenta' : 'Add New Bacenta'}
               </h2>
-              <button onClick={resetForm} className="text-gray-400 hover:text-black">
+              <button onClick={resetForm} className="text-gray-400 hover:text-black p-1">
                 <X size={20} />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-3 sm:space-y-4">
               {formError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                   {formError}
@@ -532,18 +534,18 @@ function BacentaProfileModal({
   const leaderNames = (bacenta.shepherds || []).map((s) => s.full_name);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col">
+      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="p-6 border-b border-gray-100">
+        <div className="p-4 sm:p-6 border-b border-gray-100">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-orange-100 flex items-center justify-center">
-                <FolderTree size={24} className="text-orange-600" />
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-orange-100 flex items-center justify-center shrink-0">
+                <FolderTree size={22} className="text-orange-600" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-black">{bacenta.name}</h2>
+                <h2 className="text-base sm:text-lg font-bold text-black">{bacenta.name}</h2>
                 {bacenta.location && (
                   <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                     <MapPin size={12} /> {bacenta.location}
@@ -555,20 +557,20 @@ function BacentaProfileModal({
               <X size={20} />
             </button>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="bg-blue-50 rounded-lg p-3">
+          <div className="mt-3.5 sm:mt-4 grid grid-cols-2 gap-2 sm:gap-3">
+            <div className="bg-blue-50 rounded-lg p-2.5 sm:p-3">
               <p className="text-[10px] text-blue-600 uppercase font-semibold flex items-center gap-1">
                 <User size={11} /> Leader / Shepherd
               </p>
-              <p className="text-sm font-medium text-black mt-1">
+              <p className="text-xs sm:text-sm font-medium text-black mt-0.5 truncate">
                 {leaderNames.length > 0 ? leaderNames.join(', ') : bacenta.leader_name || 'Unassigned'}
               </p>
             </div>
-            <div className="bg-orange-50 rounded-lg p-3">
+            <div className="bg-orange-50 rounded-lg p-2.5 sm:p-3">
               <p className="text-[10px] text-orange-600 uppercase font-semibold flex items-center gap-1">
                 <Users size={11} /> Members
               </p>
-              <p className="text-sm font-medium text-black mt-1">
+              <p className="text-xs sm:text-sm font-medium text-black mt-0.5">
                 {loadingMembers ? '...' : members.length}
               </p>
             </div>
@@ -576,7 +578,7 @@ function BacentaProfileModal({
         </div>
 
         {/* Member list */}
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-4">
           {loadingMembers ? (
             <div className="flex justify-center py-10">
               <div className="w-7 h-7 border-4 border-orange-400 border-t-transparent rounded-full animate-spin" />
@@ -589,10 +591,10 @@ function BacentaProfileModal({
                 <Link
                   key={m.id}
                   href={`/dashboard/profile/member/${m.id}`}
-                  className="flex items-center justify-between gap-3 px-2 py-2.5 hover:bg-orange-50/50 rounded-lg transition"
+                  className="flex items-center justify-between gap-2.5 px-2 py-2 sm:py-2.5 hover:bg-orange-50/50 rounded-lg transition"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-full bg-linear-to-br from-orange-400 to-orange-600 flex items-center justify-center shrink-0 overflow-hidden">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center shrink-0 overflow-hidden">
                       {m.photo_url ? (
                         <img src={m.photo_url} alt={m.full_name} className="w-full h-full object-cover" />
                       ) : (
@@ -602,8 +604,8 @@ function BacentaProfileModal({
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-black truncate">{m.full_name}</p>
-                      <p className="text-xs text-gray-500 truncate">{m.phone_number || 'No phone'}</p>
+                      <p className="text-xs sm:text-sm font-medium text-black truncate">{m.full_name}</p>
+                      <p className="text-[11px] text-gray-500 truncate">{m.phone_number || 'No phone'}</p>
                     </div>
                   </div>
                   <span className={`px-2 py-0.5 rounded-full text-[9px] font-semibold capitalize shrink-0 ${statusColors[m.status] || 'bg-gray-100 text-gray-700'}`}>

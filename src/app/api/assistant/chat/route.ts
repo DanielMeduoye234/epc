@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { getRequestUser } from '@/lib/request-user';
 import { runAssistant, type ChatTurn } from '@/lib/assistant/engine';
 import { suggestionsForRole } from '@/lib/assistant/suggestions';
 import { DEMO_PROFILE, isDemoMode } from '@/lib/demo-data';
@@ -41,16 +43,14 @@ export async function POST(request: Request) {
       });
     }
 
-    const supabase = await createServerSupabaseClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getRequestUser(request);
 
     if (!user) {
       return NextResponse.json({ error: 'Sign in to use the Everything by Prayer Assistant.' }, { status: 401 });
     }
 
-    const { data: profile } = await supabase
+    const admin = createAdminClient();
+    const { data: profile } = await admin
       .from('profiles')
       .select('*, branch:branches(*)')
       .eq('id', user.id)
@@ -60,6 +60,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Your profile is not ready yet.' }, { status: 403 });
     }
 
+    const supabase = await createServerSupabaseClient().catch(() => admin);
     const result = await runAssistant(message, history, profile as Profile, supabase);
     return NextResponse.json({
       ...result,

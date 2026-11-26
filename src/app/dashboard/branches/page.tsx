@@ -103,70 +103,70 @@ export default function BranchesPage() {
   const totalShepherds = Object.values(stats).reduce((s, b) => s + b.shepherds, 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-black flex items-center gap-2">
-          <Building2 className="text-orange-500" size={26} />
+        <h1 className="text-xl sm:text-2xl font-bold text-black flex items-center gap-2">
+          <Building2 className="text-orange-500 shrink-0" size={24} />
           Multi-Branch Overview
         </h1>
-        <p className="text-gray-500 mt-1">Bishop&apos;s view across all branches</p>
+        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Bishop&apos;s view across all branches</p>
       </div>
 
       {/* Aggregate Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center">
-          <Users size={20} className="mx-auto text-blue-500 mb-1" />
-          <p className="text-xl font-bold text-black">{totalMembers}</p>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="bg-white rounded-xl shadow-xs border border-gray-100 p-3 sm:p-4 text-center">
+          <Users size={18} className="mx-auto text-blue-500 mb-1" />
+          <p className="text-lg sm:text-xl font-bold text-black">{totalMembers}</p>
           <p className="text-[10px] text-gray-500">Total Members</p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center">
-          <UserPlus size={20} className="mx-auto text-green-500 mb-1" />
-          <p className="text-xl font-bold text-black">{totalNewBelievers}</p>
+        <div className="bg-white rounded-xl shadow-xs border border-gray-100 p-3 sm:p-4 text-center">
+          <UserPlus size={18} className="mx-auto text-green-500 mb-1" />
+          <p className="text-lg sm:text-xl font-bold text-black">{totalNewBelievers}</p>
           <p className="text-[10px] text-gray-500">New Believers</p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center">
-          <TrendingUp size={20} className="mx-auto text-orange-500 mb-1" />
-          <p className="text-xl font-bold text-black">{avgAttendance}%</p>
+        <div className="bg-white rounded-xl shadow-xs border border-gray-100 p-3 sm:p-4 text-center">
+          <TrendingUp size={18} className="mx-auto text-orange-500 mb-1" />
+          <p className="text-lg sm:text-xl font-bold text-black">{avgAttendance}%</p>
           <p className="text-[10px] text-gray-500">Avg Attendance</p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center">
-          <Award size={20} className="mx-auto text-purple-500 mb-1" />
-          <p className="text-xl font-bold text-black">{totalShepherds}</p>
+        <div className="bg-white rounded-xl shadow-xs border border-gray-100 p-3 sm:p-4 text-center">
+          <Award size={18} className="mx-auto text-purple-500 mb-1" />
+          <p className="text-lg sm:text-xl font-bold text-black">{totalShepherds}</p>
           <p className="text-[10px] text-gray-500">Total Shepherds</p>
         </div>
       </div>
 
       {/* Branch Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {branches.map(branch => {
           const s = stats[branch.id];
           if (!s) return null;
           return (
-            <div key={branch.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md hover:border-orange-200 transition">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <h3 className="font-bold text-black">{branch.name}</h3>
-                  <p className="text-xs text-gray-500">{branch.location}</p>
+            <div key={branch.id} className="bg-white rounded-xl shadow-xs border border-gray-100 p-3.5 sm:p-5 hover:shadow-md hover:border-orange-200 transition">
+              <div className="flex items-center justify-between mb-2.5">
+                <div className="min-w-0">
+                  <h3 className="font-bold text-black text-sm sm:text-base truncate">{branch.name}</h3>
+                  <p className="text-xs text-gray-500 truncate">{branch.location}</p>
                 </div>
-                <div className="w-10 h-10 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center">
-                  <Building2 size={18} className="text-white" />
+                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center shrink-0 shadow-2xs">
+                  <Building2 size={16} className="text-white sm:w-[18px] sm:h-[18px]" />
                 </div>
               </div>
-              <p className="text-xs text-gray-500 mb-3">Pastor: <span className="font-medium text-black">{s.pastor}</span></p>
+              <p className="text-xs text-gray-500 mb-2.5 truncate">Pastor: <span className="font-medium text-black">{s.pastor}</span></p>
 
               {/* Branch metrics */}
-              <div className="grid grid-cols-3 gap-2">
-                <div className="bg-gray-50 rounded-lg p-2 text-center">
-                  <p className="text-sm font-bold text-black">{s.members}</p>
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                <div className="bg-gray-50 rounded-lg p-1.5 sm:p-2 text-center">
+                  <p className="text-xs sm:text-sm font-bold text-black">{s.members}</p>
                   <p className="text-[9px] text-gray-500">Members</p>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-2 text-center">
-                  <p className="text-sm font-bold text-green-600">{s.newBelievers}</p>
+                <div className="bg-gray-50 rounded-lg p-1.5 sm:p-2 text-center">
+                  <p className="text-xs sm:text-sm font-bold text-green-600">{s.newBelievers}</p>
                   <p className="text-[9px] text-gray-500">New Believers</p>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-2 text-center">
-                  <p className="text-sm font-bold text-blue-600">{s.firstTimers}</p>
+                <div className="bg-gray-50 rounded-lg p-1.5 sm:p-2 text-center">
+                  <p className="text-xs sm:text-sm font-bold text-blue-600">{s.firstTimers}</p>
                   <p className="text-[9px] text-gray-500">First Timers</p>
                 </div>
               </div>

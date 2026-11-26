@@ -816,15 +816,15 @@ export default function DashboardPage() {
     return (
       <div className="space-y-4 max-w-6xl">
         {/* Single Compact Summary Section */}
-        <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100 space-y-6">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 space-y-4 sm:space-y-6">
           {/* Header & Quick Action Buttons */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-gray-100">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 pb-4 sm:pb-5 border-b border-gray-100">
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-black flex items-center gap-2">
                 <span>Welcome, Shepherd {profile.full_name?.split(' ')[0]}</span>
                 <span role="img" aria-label="sheep">🐑</span>
               </h1>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
                 {total > 0
                   ? `Flock Summary · ${total} member${total === 1 ? '' : 's'} under your care`
                   : 'Flock Summary · Your assigned members will appear here'}
@@ -833,37 +833,37 @@ export default function DashboardPage() {
                   : ''}
               </p>
             </div>
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 w-full sm:w-auto">
               <Link
                 href="/dashboard/regular-members"
-                className="flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 transition"
+                className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 transition"
               >
-                <Users size={16} className="text-orange-500" />
+                <Users size={15} className="text-orange-500" />
                 My Sheep
               </Link>
               <Link
                 href="/dashboard/attendance"
-                className="flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-white bg-linear-to-r from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 rounded-xl shadow-sm transition"
+                className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white bg-gradient-to-r from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 rounded-xl shadow-xs transition"
               >
-                <CalendarCheck size={16} />
+                <CalendarCheck size={15} />
                 Shepherd&apos;s Data
               </Link>
             </div>
           </div>
 
           {/* Compact 4-Stat Row */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div className="p-4 rounded-xl bg-orange-50/60 border border-orange-100">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+            <div className="p-3 sm:p-4 rounded-xl bg-orange-50/60 border border-orange-100">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Sheep</p>
-                  <p className="text-2xl sm:text-3xl font-bold text-black mt-1">{total}</p>
+                  <p className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Sheep</p>
+                  <p className="text-xl sm:text-3xl font-bold text-black mt-0.5 sm:mt-1">{total}</p>
                 </div>
-                <div className="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0">
-                  <Users size={18} />
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0">
+                  <Users size={16} />
                 </div>
               </div>
-              <p className="text-[11px] text-gray-500 mt-2 font-medium">Assigned flock size</p>
+              <p className="text-[10px] sm:text-[11px] text-gray-500 mt-1.5 sm:mt-2 font-medium">Assigned flock size</p>
             </div>
 
             <div className="p-4 rounded-xl bg-green-50/60 border border-green-100">
@@ -1371,19 +1371,19 @@ export default function DashboardPage() {
   const isFreshAccount = !isDemo && stats.newBelievers === 0 && stats.firstTimers === 0 && stats.members === 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="bg-linear-to-r from-orange-400 to-orange-600 rounded-2xl p-6 text-white">
-        <h1 className="text-2xl font-bold">Welcome back, {profile?.full_name?.split(' ')[0]} 👋</h1>
-        <p className="text-orange-100 mt-1">Here&apos;s your church growth overview</p>
+      <div className="bg-gradient-to-r from-orange-400 to-orange-600 rounded-2xl p-4 sm:p-6 text-white shadow-xs">
+        <h1 className="text-xl sm:text-2xl font-bold">Welcome back, {profile?.full_name?.split(' ')[0]} 👋</h1>
+        <p className="text-xs sm:text-sm text-orange-100 mt-0.5 sm:mt-1">Here&apos;s your church growth overview</p>
       </div>
 
       {/* Getting Started Banner — only shown on fresh accounts with no data */}
       {isFreshAccount && (
-        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6">
-          <h3 className="text-base font-semibold text-blue-800 mb-2">Getting Started</h3>
-          <p className="text-sm text-blue-700 mb-3">Your dashboard is ready! Here&apos;s how to get going:</p>
-          <ol className="list-decimal list-inside space-y-1.5 text-sm text-blue-700">
+        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-6">
+          <h3 className="text-sm sm:text-base font-semibold text-blue-800 mb-1.5">Getting Started</h3>
+          <p className="text-xs sm:text-sm text-blue-700 mb-2.5">Your dashboard is ready! Here&apos;s how to get going:</p>
+          <ol className="list-decimal list-inside space-y-1 text-xs sm:text-sm text-blue-700">
             <li>Go to <strong>Bacentas</strong> and create your cell groups first</li>
             <li>Invite your team via <strong>Settings → Invite User</strong></li>
             <li>Recorders can start adding <strong>New Believers</strong> and <strong>First Timers</strong></li>
@@ -1393,19 +1393,19 @@ export default function DashboardPage() {
       )}
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {statCards.map((card) => (
           <div
             key={card.label}
-            className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition"
+            className="bg-white rounded-2xl p-3.5 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition"
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-500 font-medium">{card.label}</p>
-                <p className="text-3xl font-bold text-black mt-1">{card.value}</p>
+                <p className="text-[11px] sm:text-sm text-gray-500 font-medium">{card.label}</p>
+                <p className="text-xl sm:text-3xl font-bold text-black mt-0.5 sm:mt-1">{card.value}</p>
               </div>
-              <div className={`w-12 h-12 rounded-xl bg-linear-to-br ${card.color} flex items-center justify-center shadow-sm`}>
-                <card.icon size={22} className="text-white" />
+              <div className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br ${card.color} flex items-center justify-center shadow-xs shrink-0`}>
+                <card.icon size={18} className="text-white sm:w-[22px] sm:h-[22px]" />
               </div>
             </div>
           </div>
@@ -1414,7 +1414,7 @@ export default function DashboardPage() {
 
       {/* Team Sync Overview */}
       {(profile?.role === 'super_admin' || profile?.role === 'bishop') && (
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-lg font-semibold text-black flex items-center gap-2">
@@ -1480,18 +1480,18 @@ export default function DashboardPage() {
       </div>
 
       {/* Row 1: Attendance Growth & Soul Winning */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Attendance Turnout Chart */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <h3 className="text-base font-semibold text-gray-900">Church Attendance</h3>
-              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-orange-50 text-orange-700">Turnout</span>
+              <h3 className="text-sm sm:text-base font-semibold text-gray-900">Church Attendance</h3>
+              <span className="text-[11px] sm:text-xs font-medium px-2 py-0.5 rounded-full bg-orange-50 text-orange-700">Turnout</span>
             </div>
-            <p className="text-xs text-gray-500 mb-4">Average attendance headcount per service ({periodWord.toLowerCase()})</p>
+            <p className="text-xs text-gray-500 mb-3 sm:mb-4">Average attendance headcount per service ({periodWord.toLowerCase()})</p>
           </div>
           {attendanceGrowthData.some(d => d.avgPresent > 0 || d.avgAbsent > 0) ? (
-            <ResponsiveContainer width="100%" height={280}>
+            <ResponsiveContainer width="100%" height={260}>
               <BarChart data={attendanceGrowthData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
                 <XAxis dataKey="period" stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={{ stroke: '#e5e7eb' }} />
@@ -1520,16 +1520,16 @@ export default function DashboardPage() {
         </div>
 
         {/* Additions: New Believers & First Timers */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <h3 className="text-base font-semibold text-gray-900">Soul Winning & First Timers</h3>
-              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">{periodWord} Additions</span>
+              <h3 className="text-sm sm:text-base font-semibold text-gray-900">Soul Winning & First Timers</h3>
+              <span className="text-[11px] sm:text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">{periodWord} Additions</span>
             </div>
-            <p className="text-xs text-gray-500 mb-4">Number of souls added per {periodNoun}</p>
+            <p className="text-xs text-gray-500 mb-3 sm:mb-4">Number of souls added per {periodNoun}</p>
           </div>
           {additionsData.some(d => d.newBelievers > 0 || d.firstTimers > 0) ? (
-            <ResponsiveContainer width="100%" height={280}>
+            <ResponsiveContainer width="100%" height={260}>
               <BarChart data={additionsData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
                 <XAxis dataKey="period" stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={{ stroke: '#e5e7eb' }} />
@@ -1553,18 +1553,18 @@ export default function DashboardPage() {
       </div>
 
       {/* Row 2: Total Membership Growth & Members by Bacenta */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Cumulative Membership Growth */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <h3 className="text-base font-semibold text-gray-900">Total Membership Growth</h3>
-              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Cumulative</span>
+              <h3 className="text-sm sm:text-base font-semibold text-gray-900">Total Membership Growth</h3>
+              <span className="text-[11px] sm:text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Cumulative</span>
             </div>
-            <p className="text-xs text-gray-500 mb-4">Total active & regular church members over time</p>
+            <p className="text-xs text-gray-500 mb-3 sm:mb-4">Total active & regular church members over time</p>
           </div>
           {membershipGrowthData.some(d => d.total > 0) ? (
-            <ResponsiveContainer width="100%" height={280}>
+            <ResponsiveContainer width="100%" height={260}>
               <AreaChart data={membershipGrowthData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="memberGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1601,18 +1601,18 @@ export default function DashboardPage() {
         </div>
 
         {/* Members by Bacenta */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <h3 className="text-base font-semibold text-gray-900">Members by Bacenta</h3>
-              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-purple-50 text-purple-700">Distribution</span>
+              <h3 className="text-sm sm:text-base font-semibold text-gray-900">Members by Bacenta</h3>
+              <span className="text-[11px] sm:text-xs font-medium px-2 py-0.5 rounded-full bg-purple-50 text-purple-700">Distribution</span>
             </div>
-            <p className="text-xs text-gray-500 mb-4">
+            <p className="text-xs text-gray-500 mb-3 sm:mb-4">
               Cell group distribution {bacentaData.length > 8 ? `(top 8 of ${bacentaData.length})` : ''}
             </p>
           </div>
           {bacentaChartData.length > 0 && bacentaChartData.some(b => b.value > 0) ? (
-            <ResponsiveContainer width="100%" height={280}>
+            <ResponsiveContainer width="100%" height={260}>
               <BarChart
                 data={bacentaChartData.slice(0, 8)}
                 layout="vertical"

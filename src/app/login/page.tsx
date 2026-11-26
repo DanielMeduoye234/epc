@@ -46,27 +46,27 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md p-8">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-3 sm:p-6">
+      <div className="w-full max-w-md py-4 sm:py-8">
         {/* Logo / Brand */}
-        <div className="text-center mb-8">
-          <div className="w-20 h-20 mx-auto mb-4 flex items-center justify-center">
-            <img src="/logo.png" alt="EPC Logo" className="w-20 h-20 object-contain rounded-full" />
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-4 flex items-center justify-center">
+            <img src="/logo.png" alt="EPC Logo" className="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-full" />
           </div>
-          <h1 className="text-2xl font-bold text-black">Everything by Prayer</h1>
-          <p className="text-gray-500 mt-1">Church Growth Dashboard</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-black">Everything by Prayer</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">Church Growth Dashboard</p>
         </div>
 
         {/* Demo Mode Banner */}
         {isDemoMode() && (
-          <div className="mb-6 p-4 bg-orange-50 border border-orange-200 rounded-xl text-center">
-            <p className="text-sm text-orange-700 font-medium">Demo Mode Active</p>
-            <p className="text-xs text-orange-600 mt-1">Click Sign In to enter the dashboard with sample data</p>
+          <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-orange-50 border border-orange-200 rounded-xl text-center">
+            <p className="text-xs sm:text-sm text-orange-700 font-medium">Demo Mode Active</p>
+            <p className="text-[11px] sm:text-xs text-orange-600 mt-0.5">Click Sign In to enter the dashboard with sample data</p>
           </div>
         )}
 
         {/* Login Form */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+        <div className="bg-white rounded-2xl shadow-xs border border-gray-100 p-5 sm:p-8">
           <form onSubmit={handleLogin} className="space-y-4">
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">

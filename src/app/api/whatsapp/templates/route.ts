@@ -1,20 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { getRequestUser } from '@/lib/request-user';
 import { createWhatsAppTemplate, listWhatsAppTemplates } from '@/lib/whatsapp';
 import { RECOMMENDED_TEMPLATES } from '@/lib/whatsapp-templates';
 
-async function requireNewsEditor() {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+async function requireNewsEditor(request: Request) {
+  const user = await getRequestUser(request);
   if (!user) return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
 
-  const { data: profile } = await supabase
+  const admin = createAdminClient();
+
+  const { data: profile } = await admin
     .from('profiles')
     .select('role, branch_id')
     .eq('id', user.id)
-    .single();
+    .maybeSingle();
 
   if (!profile || !['super_admin', 'bishop'].includes(profile.role)) {
     return { error: NextResponse.json({ error: 'Forbidden' }, { status: 403 }) };
@@ -23,8 +23,8 @@ async function requireNewsEditor() {
   return { profile };
 }
 
-export async function GET() {
-  const auth = await requireNewsEditor();
+export async function GET(request: NextRequest) {
+  const auth = await requireNewsEditor(request);
   if (auth.error) return auth.error;
 
   try {
@@ -39,7 +39,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireNewsEditor();
+  const auth = await requireNewsEditor(request);
   if (auth.error) return auth.error;
 
   const body = await request.json().catch(() => ({}));

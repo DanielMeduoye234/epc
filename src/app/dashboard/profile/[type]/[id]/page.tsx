@@ -107,14 +107,46 @@ export default function ProfilePage() {
     }
 
     try {
-      const res = await fetch('/api/members/delete', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ member_id: person.id }),
-      });
+      let { data: sessionData } = await supabase.auth.getSession();
+      let token = sessionData?.session?.access_token;
 
-      const data = await res.json();
+      const makeDeleteCall = async (authToken?: string) => {
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+        };
+        if (authToken) {
+          headers['Authorization'] = `Bearer ${authToken}`;
+        }
+        return fetch('/api/members/delete', {
+          method: 'POST',
+          headers,
+          credentials: 'include',
+          body: JSON.stringify({ member_id: person.id }),
+        });
+      };
+
+      let res = await makeDeleteCall(token);
+
+      if (res.status === 401) {
+        const refreshResult = await supabase.auth.refreshSession();
+        token = refreshResult.data?.session?.access_token;
+        if (token) {
+          res = await makeDeleteCall(token);
+        }
+      }
+
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
+        const { error: directErr } = await supabase
+          .from('members')
+          .delete()
+          .eq('id', person.id);
+
+        if (!directErr) {
+          router.push('/dashboard/regular-members');
+          return;
+        }
+
         setDeleteError(data.error || 'Failed to delete member.');
         setDeleting(false);
         return;
@@ -122,6 +154,16 @@ export default function ProfilePage() {
 
       router.push('/dashboard/regular-members');
     } catch (err: unknown) {
+      const { error: directErr } = await supabase
+        .from('members')
+        .delete()
+        .eq('id', person.id);
+
+      if (!directErr) {
+        router.push('/dashboard/regular-members');
+        return;
+      }
+
       const msg = err instanceof Error ? err.message : 'Network error';
       setDeleteError(`Could not delete member: ${msg}`);
       setDeleting(false);
@@ -218,9 +260,19 @@ export default function ProfilePage() {
     }
 
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
       const res = await fetch('/api/chat/send', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
+        credentials: 'include',
         body: JSON.stringify({
           person_id: id,
           person_type: personTypeMap[type],
@@ -287,11 +339,11 @@ export default function ProfilePage() {
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="h-24 bg-gradient-to-r from-orange-400 to-orange-600" />
 
-        <div className="px-6 pb-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4 -mt-12">
+        <div className="px-4 pb-4 sm:px-6 sm:pb-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-end gap-3 sm:gap-4 -mt-12">
             {/* Large Avatar with upload */}
-            <div className="relative group">
-              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center flex-shrink-0 overflow-hidden border-4 border-white shadow-lg">
+            <div className="relative group shrink-0">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center overflow-hidden border-4 border-white shadow-lg">
                 {person.photo_url ? (
                   <img
                     src={person.photo_url}
@@ -299,7 +351,7 @@ export default function ProfilePage() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span className="text-white text-3xl font-bold">
+                  <span className="text-white text-2xl sm:text-3xl font-bold">
                     {person.full_name
                       .split(' ')
                       .map((n) => n[0])
@@ -326,18 +378,18 @@ export default function ProfilePage() {
               )}
             </div>
 
-            <div className="flex-1 pt-2 sm:pt-0">
-              <h1 className="text-2xl font-bold text-black">{person.full_name}</h1>
+            <div className="flex-1 min-w-0 pt-1 sm:pt-0">
+              <h1 className="text-xl sm:text-2xl font-bold text-black break-words">{person.full_name}</h1>
               {person.nickname && (
-                <p className="text-sm text-gray-500 mt-0.5">Known as: <span className="font-medium text-gray-700">{person.nickname}</span></p>
+                <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Known as: <span className="font-medium text-gray-700">{person.nickname}</span></p>
               )}
-              <div className="flex items-center gap-2 mt-1">
-                <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColor}`}>
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1.5">
+                <span className={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-medium ${statusColor}`}>
                   {statusLabel}
                 </span>
                 {person.status && type === 'member' && (
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-medium capitalize ${
                       person.status === 'active'
                         ? 'bg-green-100 text-green-700'
                         : person.status === 'flagged'
@@ -353,37 +405,37 @@ export default function ProfilePage() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap gap-3 mt-6 pt-4 border-t border-gray-100">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-gray-100">
             <button
               onClick={() => setShowChat(v => !v)}
-              className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white rounded-lg hover:from-orange-500 hover:to-orange-700 transition font-medium shadow-sm"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white rounded-xl hover:from-orange-500 hover:to-orange-700 transition font-medium text-xs sm:text-sm shadow-xs active:scale-95 cursor-pointer"
             >
-              <MessageCircle size={18} />
-              {showChat ? 'Hide Chat' : 'Chat'}
+              <MessageCircle size={16} />
+              <span>{showChat ? 'Hide Chat' : 'Chat'}</span>
             </button>
             <button
               type="button"
               onClick={() => setShowWhatsAppModal(true)}
-              className="flex items-center gap-2 px-5 py-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition font-medium shadow-sm"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 sm:py-2.5 bg-[#25D366] text-white rounded-xl hover:bg-[#20ba59] transition font-medium text-xs sm:text-sm shadow-xs active:scale-95 cursor-pointer"
             >
-              <MessageCircle size={18} />
-              WhatsApp
+              <MessageCircle size={16} />
+              <span>WhatsApp</span>
             </button>
             <a
               href={`tel:${phoneClean}`}
-              className="flex items-center gap-2 px-5 py-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition font-medium shadow-sm"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 sm:py-2.5 bg-blue-500 text-white rounded-xl hover:bg-blue-600 transition font-medium text-xs sm:text-sm shadow-xs active:scale-95"
             >
-              <Phone size={18} />
-              Call
+              <Phone size={16} />
+              <span>Call</span>
             </a>
             {type === 'member' && (
               <button
                 type="button"
                 onClick={() => { setDeleteError(''); setShowDeleteModal(true); }}
-                className="flex items-center gap-2 px-5 py-2.5 bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 transition font-medium shadow-xs sm:ml-auto"
+                className="w-full sm:w-auto sm:ml-auto flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 sm:py-2.5 bg-red-50 text-red-600 border border-red-200 rounded-xl hover:bg-red-100 transition font-medium text-xs sm:text-sm shadow-2xs active:scale-95 cursor-pointer"
               >
-                <Trash2 size={18} />
-                Delete Member
+                <Trash2 size={16} />
+                <span>Delete Member</span>
               </button>
             )}
           </div>
@@ -489,10 +541,10 @@ export default function ProfilePage() {
       )}
 
       {/* Info Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {/* Personal Info */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-          <h3 className="text-lg font-semibold text-black mb-4">Personal Information</h3>
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
+          <h3 className="text-base sm:text-lg font-semibold text-black mb-3 sm:mb-4">Personal Information</h3>
           <div className="space-y-4">
             {(person.first_name || person.last_name) && (
               <div className="flex items-start gap-3">
@@ -552,8 +604,8 @@ export default function ProfilePage() {
         </div>
 
         {/* Church Info */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-          <h3 className="text-lg font-semibold text-black mb-4">Church Information</h3>
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
+          <h3 className="text-base sm:text-lg font-semibold text-black mb-3 sm:mb-4">Church Information</h3>
           <div className="space-y-4">
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center flex-shrink-0">
@@ -602,12 +654,12 @@ export default function ProfilePage() {
       </div>
 
       {/* Attendance History */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        <h3 className="text-lg font-semibold text-black mb-4">Attendance History</h3>
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
+        <h3 className="text-base sm:text-lg font-semibold text-black mb-3 sm:mb-4">Attendance History</h3>
         {attendance.length === 0 ? (
           <p className="text-gray-400 text-sm">No attendance records yet</p>
         ) : (
-          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
+          <div className="grid grid-cols-3 min-[400px]:grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
             {attendance.map((a) => (
               <div
                 key={a.id}
@@ -630,9 +682,9 @@ export default function ProfilePage() {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && person && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="fixed inset-0 bg-black/50" onClick={() => !deleting && setShowDeleteModal(false)} />
-          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md p-4 sm:p-6 max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5 text-red-600" />

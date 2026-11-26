@@ -122,71 +122,71 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-6 px-3 sm:py-12 sm:px-4">
       <div className="w-full max-w-lg">
         {/* Logo / Brand */}
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 mx-auto mb-3 flex items-center justify-center">
-            <img src="/logo.png" alt="EPC Logo" className="w-16 h-16 object-contain rounded-full" />
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-2.5 sm:mb-3 flex items-center justify-center">
+            <img src="/logo.png" alt="EPC Logo" className="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-full" />
           </div>
-          <h1 className="text-2xl font-bold text-black">Create Your Account</h1>
-          <p className="text-gray-500 mt-1">Join the EPC Church Growth Dashboard</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-black">Create Your Account</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Join the EPC Church Growth Dashboard</p>
         </div>
 
         {/* Signup Form */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-          <form onSubmit={handleSignup} className="space-y-5">
+        <div className="bg-white rounded-2xl shadow-xs border border-gray-100 p-4 sm:p-8">
+          <form onSubmit={handleSignup} className="space-y-4 sm:space-y-5">
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+              <div className="bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm">
                 {error}
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Full Name</label>
               <input
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition text-black"
+                className="w-full px-3.5 py-2.5 sm:px-4 sm:py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition text-black text-sm"
                 placeholder="Enter your full name"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Email Address</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition text-black"
+                className="w-full px-3.5 py-2.5 sm:px-4 sm:py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition text-black text-sm"
                 placeholder="you@epc.church"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition text-black"
+                className="w-full px-3.5 py-2.5 sm:px-4 sm:py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition text-black text-sm"
                 placeholder="Minimum 6 characters"
               />
             </div>
 
             {/* Role Selection */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">Select Your Role</label>
-              <div className="space-y-3">
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-2 sm:mb-3">Select Your Role</label>
+              <div className="space-y-2 sm:space-y-3">
                 {roles.map((r) => (
                   <label
                     key={r.value}
-                    className={`flex items-center gap-4 p-4 border-2 rounded-xl cursor-pointer transition ${
+                    className={`flex items-center gap-3 sm:gap-4 p-3 sm:p-4 border-2 rounded-xl cursor-pointer transition ${
                       role === r.value
                         ? 'border-orange-500 bg-orange-50'
                         : 'border-gray-200 hover:border-gray-300'
@@ -200,21 +200,21 @@ export default function SignupPage() {
                       onChange={(e) => setRole(e.target.value as SignupRole)}
                       className="sr-only"
                     />
-                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+                    <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center shrink-0 ${
                       role === r.value ? 'bg-orange-500 text-white' : 'bg-gray-100 text-gray-500'
                     }`}>
                       {r.icon}
                     </div>
-                    <div className="flex-1">
-                      <p className={`font-medium ${role === r.value ? 'text-orange-700' : 'text-black'}`}>
+                    <div className="flex-1 min-w-0">
+                      <p className={`font-medium text-xs sm:text-sm truncate ${role === r.value ? 'text-orange-700' : 'text-black'}`}>
                         {r.label}
                       </p>
-                      <p className="text-xs text-gray-500 mt-0.5">{r.description}</p>
+                      <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5 line-clamp-2">{r.description}</p>
                     </div>
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                    <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
                       role === r.value ? 'border-orange-500' : 'border-gray-300'
                     }`}>
-                      {role === r.value && <div className="w-2.5 h-2.5 rounded-full bg-orange-500" />}
+                      {role === r.value && <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-orange-500" />}
                     </div>
                   </label>
                 ))}

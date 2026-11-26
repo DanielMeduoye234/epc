@@ -1,15 +1,17 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { getRequestUser } from '@/lib/request-user';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
   // Verify the caller is an authenticated super_admin or bishop
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getRequestUser(request);
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  const { data: callerProfile } = await supabase
+
+  const admin = createAdminClient();
+
+  const { data: callerProfile } = await admin
     .from('profiles')
     .select('role, branch_id')
     .eq('id', user.id)
@@ -26,8 +28,6 @@ export async function POST(request: Request) {
   if (shepherd_id === user.id) {
     return NextResponse.json({ error: 'You cannot delete your own account' }, { status: 400 });
   }
-
-  const admin = createAdminClient();
 
   // Target must be a shepherd in the caller's branch
   const { data: target } = await admin

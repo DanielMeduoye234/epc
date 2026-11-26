@@ -180,12 +180,12 @@ export default function Sidebar() {
 
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
-          <div className="relative w-72 bg-white h-full shadow-xl">
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-2xs" onClick={() => setMobileOpen(false)} />
+          <div className="relative w-72 bg-white h-dvh max-h-screen flex flex-col shadow-xl overflow-hidden z-10 animate-in slide-in-from-left duration-200">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="absolute top-4 right-4 p-2 min-h-11 min-w-11 rounded-lg hover:bg-neutral-50 outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+              className="absolute top-4 right-4 p-2 min-h-11 min-w-11 rounded-lg hover:bg-neutral-50 outline-none focus-visible:ring-2 focus-visible:ring-orange-500 z-20"
               aria-label="Close menu"
             >
               <X size={20} className="text-neutral-600" />

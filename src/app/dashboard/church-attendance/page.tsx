@@ -741,9 +741,19 @@ export default function ChurchAttendancePage() {
     let photoUrl: string | null = null;
     if (photoFile) {
       try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        const uploadHeaders: Record<string, string> = {};
+        if (token) uploadHeaders['Authorization'] = `Bearer ${token}`;
+
         const fd = new FormData();
         fd.append('photo', photoFile);
-        const res = await fetch('/api/upload-photo', { method: 'POST', body: fd });
+        const res = await fetch('/api/upload-photo', {
+          method: 'POST',
+          headers: uploadHeaders,
+          credentials: 'include',
+          body: fd,
+        });
         if (res.ok) photoUrl = (await res.json()).url || null;
       } catch {
         photoUrl = null;
@@ -939,45 +949,45 @@ export default function ChurchAttendancePage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-black">Church Attendance</h1>
-          <p className="text-gray-500 mt-1">Bacenta overview, membership & attendance tracker</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-black">Church Attendance</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Bacenta overview, membership & attendance tracker</p>
         </div>
         <button
           onClick={() => { setAddError(''); setShowAddModal(true); }}
-          className="flex items-center gap-2 px-4 py-2.5 bg-linear-to-r from-orange-400 to-orange-600 text-white font-medium rounded-lg hover:from-orange-500 hover:to-orange-700 transition"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:from-orange-500 hover:to-orange-700 transition shadow-2xs"
         >
-          <Plus size={18} />
+          <Plus size={16} />
           Add Member
         </button>
       </div>
 
       {pageError && (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs sm:text-sm text-red-700">
           {pageError} The last successfully loaded data is still shown.
         </div>
       )}
 
       {savingAttendanceKeys.size > 0 && (
-        <div role="status" className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div role="status" className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs sm:text-sm text-blue-700">
           Saving {savingAttendanceKeys.size} attendance change{savingAttendanceKeys.size === 1 ? '' : 's'}…
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-gray-200">
+      <div className="flex items-center gap-1 border-b border-gray-200 overflow-x-auto no-scrollbar pb-0.5">
         {([['overview', BarChart3, 'Overview'], ['tracker', Grid3X3, 'Attendance Tracker'], ['records', CalendarDays, 'Monthly Records']] as const).map(([key, Icon, label]) => (
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition ${
+            className={`flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-medium border-b-2 transition whitespace-nowrap shrink-0 ${
               tab === key ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
-            <Icon size={16} />
+            <Icon size={15} />
             {label}
           </button>
         ))}
@@ -985,18 +995,18 @@ export default function ChurchAttendancePage() {
 
       {/* ===== OVERVIEW TAB ===== */}
       {tab === 'overview' && (
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           {/* Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
             {[
               { label: 'Total Members', value: members.length, color: 'text-black' },
               { label: 'Bacentas', value: allBacentas.length, color: 'text-orange-500' },
               { label: 'Active', value: totalActive, color: 'text-green-600', icon: UserCheck },
               { label: 'Flagged', value: totalFlagged, color: 'text-red-500', icon: UserX },
             ].map(({ label, value, color }) => (
-              <div key={label} className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-                <p className="text-xs text-gray-500 uppercase tracking-wide">{label}</p>
-                <p className={`text-2xl font-bold mt-1 ${color}`}>{value}</p>
+              <div key={label} className="bg-white rounded-xl shadow-xs border border-gray-100 p-3 sm:p-4">
+                <p className="text-[10px] sm:text-xs text-gray-500 uppercase tracking-wide">{label}</p>
+                <p className={`text-xl sm:text-2xl font-bold mt-1 ${color}`}>{value}</p>
               </div>
             ))}
           </div>

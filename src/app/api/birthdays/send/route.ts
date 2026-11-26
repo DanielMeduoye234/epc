@@ -1,15 +1,16 @@
 import { createBirthdayMessage, birthdayDateForYear } from '@/lib/birthdays';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { getRequestUser } from '@/lib/request-user';
 import { getBranchWhatsAppCredentials, sendWhatsAppMessage } from '@/lib/whatsapp';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getRequestUser(request);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const { data: profile } = await supabase
+  const admin = createAdminClient();
+
+  const { data: profile } = await admin
     .from('profiles')
     .select('id, role, branch_id')
     .eq('id', user.id)
@@ -21,8 +22,6 @@ export async function POST(request: Request) {
 
   const { member_id } = await request.json();
   if (!member_id) return NextResponse.json({ error: 'member_id is required' }, { status: 400 });
-
-  const admin = createAdminClient();
   const { data: member, error: memberError } = await admin
     .from('members')
     .select('id, full_name, phone_number, birthday, branch_id')

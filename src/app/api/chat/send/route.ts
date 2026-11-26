@@ -1,22 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { getRequestUser } from '@/lib/request-user';
 import { getBranchWhatsAppCredentials, sendWhatsAppMessage } from '@/lib/whatsapp';
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = await createServerSupabaseClient();
-
-    // Verify the user is authenticated
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getRequestUser(req);
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { data: profile } = await supabase
+    const admin = createAdminClient();
+
+    const { data: profile } = await admin
       .from('profiles')
       .select('id, branch_id, role')
       .eq('id', user.id)
-      .single();
+      .maybeSingle();
 
     if (!profile) {
       return NextResponse.json({ error: 'Profile not found' }, { status: 401 });
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
     let status = 'sent';
 
     try {
-      const credentials = await getBranchWhatsAppCredentials(supabase, profile.branch_id);
+      const credentials = await getBranchWhatsAppCredentials(admin, profile.branch_id);
       const result = await sendWhatsAppMessage({
         to: phone_number,
         message,
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Store message in database
-    const { data: chatMessage, error } = await supabase
+    const { data: chatMessage, error } = await admin
       .from('chat_messages')
       .insert({
         person_id,

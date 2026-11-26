@@ -85,25 +85,25 @@ export default function PrayersPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-black">Automated Prayers</h1>
-          <p className="text-gray-500 mt-1">Schedule daily prayers to send to members via WhatsApp</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-black">Automated Prayers</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Schedule daily prayers to send to members via WhatsApp</p>
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white text-sm font-medium rounded-lg hover:bg-orange-700 transition"
+          className="w-full sm:w-auto justify-center flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white font-medium rounded-lg hover:from-orange-500 hover:to-orange-700 transition shadow-xs text-sm"
         >
-          <Plus size={20} />
+          <Plus size={18} />
           New Prayer Schedule
         </button>
       </div>
 
       {/* Info Banner */}
-      <div className="border border-gray-200 rounded-lg px-3 py-3 bg-white">
-        <p className="text-sm font-medium text-black">How sending works</p>
-        <p className="text-sm text-gray-600 mt-1">
-          Active schedules go out on the chosen day and time over the branch WhatsApp line. Messages replace {'{name}'} with each person. The job checks every 5 minutes, so a 07:00 prayer sends between 07:00 and 07:04. WhatsApp credentials must be set in Settings and on the server.
+      <div className="border border-gray-200 rounded-xl p-3 sm:p-4 bg-white">
+        <p className="text-xs sm:text-sm font-semibold text-black">How sending works</p>
+        <p className="text-xs text-gray-600 mt-1 leading-relaxed">
+          Active schedules go out on the chosen day and time over the branch WhatsApp line. Messages replace <code className="bg-gray-100 px-1 py-0.5 rounded text-orange-600 font-mono text-[11px]">&#123;name&#125;</code> with each person. WhatsApp credentials must be configured in Settings.
         </p>
       </div>
 
@@ -116,70 +116,127 @@ export default function PrayersPage() {
         <div className="table-shell px-4 py-10 text-center">
           <BookHeart size={28} className="mx-auto mb-2 text-gray-400" />
           <p className="text-sm font-medium text-black">No prayer schedules yet</p>
-          <p className="text-sm text-gray-500 mt-1">Create one to send a weekly WhatsApp prayer to a group.</p>
+          <p className="text-xs text-gray-500 mt-1">Create one to send a weekly WhatsApp prayer to a group.</p>
         </div>
       ) : (
-        <div className="table-shell overflow-x-auto">
-          <table className="table-compact">
-            <thead>
-              <tr>
-                <th>Prayer</th>
-                <th>When</th>
-                <th>Audience</th>
-                <th>Next send</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {schedules.map((schedule) => (
-                <tr key={schedule.id} className={schedule.is_active ? '' : 'opacity-60'}>
-                  <td>
-                    <p className="font-medium text-black">{schedule.title}</p>
-                    <p className="text-xs text-gray-500 line-clamp-1 max-w-xs">{schedule.message}</p>
-                  </td>
-                  <td className="whitespace-nowrap">
-                    {DAYS[schedule.day_of_week]} {schedule.time}
-                  </td>
-                  <td>{audienceLabels[schedule.audience]}</td>
-                  <td className="whitespace-nowrap text-gray-600">
-                    {schedule.is_active ? nextSendLabel(schedule.day_of_week, schedule.time) : 'Paused'}
-                  </td>
-                  <td>
-                    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${schedule.is_active ? 'text-green-700' : 'text-gray-500'}`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${schedule.is_active ? 'bg-green-600' : 'bg-gray-400'}`} />
-                      {schedule.is_active ? 'Active' : 'Paused'}
+        <>
+          {/* Mobile Cards (sm:hidden) */}
+          <div className="sm:hidden space-y-3">
+            {schedules.map((schedule) => (
+              <div
+                key={schedule.id}
+                className={`bg-white rounded-xl border border-gray-200 p-3.5 shadow-2xs transition ${
+                  schedule.is_active ? '' : 'opacity-70 bg-gray-50/50'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-black text-sm break-words">{schedule.title}</p>
+                    <span className="inline-block mt-0.5 text-[10px] bg-orange-50 text-orange-700 font-medium px-2 py-0.5 rounded-full">
+                      {audienceLabels[schedule.audience]}
                     </span>
-                  </td>
-                  <td>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => toggleActive(schedule.id, schedule.is_active)}
-                        className="p-1.5 hover:bg-gray-100 rounded"
-                        aria-label={schedule.is_active ? 'Pause schedule' : 'Activate schedule'}
-                      >
-                        {schedule.is_active ? (
-                          <ToggleRight size={20} className="text-orange-600" />
-                        ) : (
-                          <ToggleLeft size={20} className="text-gray-400" />
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteSchedule(schedule.id)}
-                        className="p-1.5 hover:bg-red-50 rounded"
-                        aria-label="Delete schedule"
-                      >
-                        <Trash2 size={14} className="text-red-500" />
-                      </button>
-                    </div>
-                  </td>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleActive(schedule.id, schedule.is_active)}
+                      className="p-1 text-gray-500 hover:text-orange-600 transition"
+                      aria-label={schedule.is_active ? 'Pause schedule' : 'Activate schedule'}
+                    >
+                      {schedule.is_active ? (
+                        <ToggleRight size={24} className="text-orange-600" />
+                      ) : (
+                        <ToggleLeft size={24} className="text-gray-400" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteSchedule(schedule.id)}
+                      className="p-1 text-gray-400 hover:text-red-500 transition"
+                      aria-label="Delete schedule"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                <p className="text-xs text-gray-600 line-clamp-2 mb-3 bg-gray-50 p-2 rounded-lg border border-gray-100">
+                  {schedule.message}
+                </p>
+
+                <div className="flex items-center justify-between text-[11px] text-gray-500 pt-2 border-t border-gray-100">
+                  <span>📅 {DAYS[schedule.day_of_week]} at {schedule.time}</span>
+                  <span className={`font-medium ${schedule.is_active ? 'text-green-600' : 'text-gray-400'}`}>
+                    {schedule.is_active ? nextSendLabel(schedule.day_of_week, schedule.time) : 'Paused'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table (hidden sm:block) */}
+          <div className="hidden sm:block table-shell overflow-x-auto">
+            <table className="table-compact">
+              <thead>
+                <tr>
+                  <th>Prayer</th>
+                  <th>When</th>
+                  <th>Audience</th>
+                  <th>Next send</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {schedules.map((schedule) => (
+                  <tr key={schedule.id} className={schedule.is_active ? '' : 'opacity-60'}>
+                    <td>
+                      <p className="font-medium text-black">{schedule.title}</p>
+                      <p className="text-xs text-gray-500 line-clamp-1 max-w-xs">{schedule.message}</p>
+                    </td>
+                    <td className="whitespace-nowrap">
+                      {DAYS[schedule.day_of_week]} {schedule.time}
+                    </td>
+                    <td>{audienceLabels[schedule.audience]}</td>
+                    <td className="whitespace-nowrap text-gray-600">
+                      {schedule.is_active ? nextSendLabel(schedule.day_of_week, schedule.time) : 'Paused'}
+                    </td>
+                    <td>
+                      <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${schedule.is_active ? 'text-green-700' : 'text-gray-500'}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${schedule.is_active ? 'bg-green-600' : 'bg-gray-400'}`} />
+                        {schedule.is_active ? 'Active' : 'Paused'}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleActive(schedule.id, schedule.is_active)}
+                          className="p-1.5 hover:bg-gray-100 rounded"
+                          aria-label={schedule.is_active ? 'Pause schedule' : 'Activate schedule'}
+                        >
+                          {schedule.is_active ? (
+                            <ToggleRight size={20} className="text-orange-600" />
+                          ) : (
+                            <ToggleLeft size={20} className="text-gray-400" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteSchedule(schedule.id)}
+                          className="p-1.5 hover:bg-red-50 rounded"
+                          aria-label="Delete schedule"
+                        >
+                          <Trash2 size={14} className="text-red-500" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {/* Add Form Modal */}
@@ -269,26 +326,26 @@ function PrayerScheduleForm({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-black">New Prayer Schedule</h2>
-          <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded">
+      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg p-4 sm:p-6 max-h-[90dvh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 className="text-lg sm:text-xl font-bold text-black">New Prayer Schedule</h2>
+          <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded-lg">
             <X size={20} className="text-gray-500" />
           </button>
         </div>
 
         {/* Templates */}
-        <div className="mb-5">
-          <label className="block text-sm font-medium text-gray-700 mb-2">Prayer Templates</label>
-          <div className="flex flex-wrap gap-2">
+        <div className="mb-4 sm:mb-5">
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-2">Prayer Templates</label>
+          <div className="flex flex-wrap gap-1.5 sm:gap-2">
             {prayerTemplates.map((t) => (
               <button
                 key={t.label}
                 type="button"
                 onClick={() => handleTemplate(t)}
-                className="px-3 py-1.5 bg-orange-50 text-orange-700 rounded-full text-sm font-medium hover:bg-orange-100 transition"
+                className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-orange-50 text-orange-700 rounded-full text-xs font-medium hover:bg-orange-100 transition"
               >
                 {t.label}
               </button>

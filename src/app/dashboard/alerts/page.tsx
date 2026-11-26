@@ -104,31 +104,31 @@ export default function AlertsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-black flex items-center gap-2">
-            <Bell className="text-orange-500" size={26} />
+          <h1 className="text-xl sm:text-2xl font-bold text-black flex items-center gap-2">
+            <Bell className="text-orange-500 shrink-0" size={24} />
             Alerts & Notifications
           </h1>
-          <p className="text-gray-500 mt-1">
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
             {unreadCount > 0 ? `${unreadCount} unread alert${unreadCount > 1 ? 's' : ''}` : 'All caught up!'}
           </p>
         </div>
         {unreadCount > 0 && (
           <button
             onClick={markAllRead}
-            className="flex items-center gap-2 px-4 py-2 text-sm text-orange-600 bg-orange-50 rounded-lg hover:bg-orange-100 transition font-medium"
+            className="flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm text-orange-600 bg-orange-50 rounded-lg hover:bg-orange-100 transition font-medium w-full sm:w-auto shrink-0 shadow-2xs"
           >
-            <CheckCircle size={16} />
+            <CheckCircle size={15} />
             Mark all read
           </button>
         )}
       </div>
 
       {/* Filter tabs */}
-      <div className="flex gap-2 flex-wrap">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 no-scrollbar sm:flex-wrap">
         {[
           { key: 'all', label: 'All' },
           { key: 'unread', label: `Unread (${unreadCount})` },
@@ -139,9 +139,9 @@ export default function AlertsPage() {
           <button
             key={tab.key}
             onClick={() => setFilter(tab.key as typeof filter)}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${
+            className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap shrink-0 active:scale-95 ${
               filter === tab.key
-                ? 'bg-gradient-to-r from-orange-400 to-orange-600 text-white'
+                ? 'bg-gradient-to-r from-orange-400 to-orange-600 text-white shadow-xs'
                 : 'bg-white border border-gray-200 text-gray-600 hover:border-orange-300'
             }`}
           >
@@ -151,18 +151,18 @@ export default function AlertsPage() {
       </div>
 
       {/* Alert List */}
-      <div className="space-y-3">
+      <div className="space-y-2.5 sm:space-y-3">
         {filtered.map(alert => (
           <div
             key={alert.id}
-            className={`relative border-l-4 rounded-xl p-4 sm:p-5 shadow-sm transition ${getPriorityColor(alert.priority)} ${
+            className={`relative border-l-4 rounded-xl p-3.5 sm:p-5 shadow-xs transition ${getPriorityColor(alert.priority)} ${
               alert.is_read ? 'opacity-60' : ''
             }`}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <div className="mt-0.5">{getIcon(alert.type)}</div>
-                <div>
+            <div className="flex items-start justify-between gap-2.5">
+              <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
+                <div className="mt-0.5 shrink-0">{getIcon(alert.type)}</div>
+                <div className="min-w-0 flex-1">
                   <p className={`font-medium text-black text-sm sm:text-base ${!alert.is_read ? 'font-semibold' : ''}`}>
                     {alert.title}
                   </p>

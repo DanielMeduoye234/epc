@@ -104,38 +104,38 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-black">Settings</h1>
-          <p className="text-gray-500 mt-1">Manage users and roles for your branch</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-black">Settings</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Manage users and roles for your branch</p>
         </div>
         <button
           onClick={() => setShowInvite(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-linear-to-r from-orange-400 to-orange-600 text-white font-medium rounded-lg hover:from-orange-500 hover:to-orange-700 transition"
+          className="w-full sm:w-auto justify-center flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white font-medium rounded-lg hover:from-orange-500 hover:to-orange-700 transition shadow-xs text-sm"
         >
-          <UserPlus size={20} />
+          <UserPlus size={18} />
           Invite User
         </button>
       </div>
 
       {/* Branch Info */}
-      <div className="bg-white rounded-lg border border-gray-200 p-5">
-        <h3 className="text-base font-semibold text-black mb-1">Branch</h3>
-        <p className="text-sm text-gray-600">{profile.branch?.name || 'Unknown Branch'}</p>
+      <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
+        <h3 className="text-sm sm:text-base font-semibold text-black mb-0.5">Branch</h3>
+        <p className="text-xs sm:text-sm text-gray-600">{profile.branch?.name || 'Unknown Branch'}</p>
       </div>
 
       {/* WhatsApp Configuration */}
-      <div className="bg-white rounded-lg border border-gray-200 p-5">
+      <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
         <div className="flex items-center gap-2 mb-1">
-          <MessageCircle size={18} className="text-green-600" />
-          <h3 className="text-base font-semibold text-black">WhatsApp sender</h3>
+          <MessageCircle size={18} className="text-green-600 shrink-0" />
+          <h3 className="text-sm sm:text-base font-semibold text-black">WhatsApp sender</h3>
         </div>
-        <p className="text-sm text-gray-600 mb-4 max-w-2xl">
-          Sending is per branch, not per staff account. Everyone at {profile.branch?.name || 'this branch'} uses the same church WhatsApp line. Another branch can use a different Meta Phone Number ID. Individual shepherds cannot attach personal WhatsApp numbers.
+        <p className="text-xs sm:text-sm text-gray-600 mb-4 max-w-2xl leading-relaxed">
+          Sending is per branch, not per staff account. Everyone at {profile.branch?.name || 'this branch'} uses the same church WhatsApp line. Another branch can use a different Meta Phone Number ID.
         </p>
         <div className="grid gap-3 sm:grid-cols-2 max-w-3xl">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Display number</label>
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Display number</label>
             <input
               type="tel"
               value={whatsappPhone}
@@ -143,10 +143,10 @@ export default function SettingsPage() {
               placeholder="+234 801 234 5678"
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none text-black text-sm"
             />
-            <p className="text-xs text-gray-500 mt-1">Shown to your team. International format.</p>
+            <p className="text-[11px] text-gray-500 mt-1">Shown to your team. International format.</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Meta Phone Number ID</label>
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Meta Phone Number ID</label>
             <input
               type="text"
               value={whatsappPhoneId}
@@ -154,19 +154,19 @@ export default function SettingsPage() {
               placeholder="123456789012345"
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none text-black text-sm font-mono"
             />
-            <p className="text-xs text-gray-500 mt-1">From Meta WhatsApp Business. Falls back to the server default if blank.</p>
+            <p className="text-[11px] text-gray-500 mt-1">From Meta WhatsApp Business. Falls back to default if blank.</p>
           </div>
         </div>
         <button
           onClick={saveWhatsAppConfig}
           disabled={whatsappSaving}
-          className="mt-4 flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-black transition disabled:opacity-50"
+          className="mt-4 w-full sm:w-auto justify-center flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-black transition disabled:opacity-50"
         >
           {whatsappSaved ? <Check size={16} /> : <Save size={16} />}
           {whatsappSaving ? 'Saving...' : whatsappSaved ? 'Saved' : 'Save WhatsApp sender'}
         </button>
         {whatsappSaved && (
-          <p className="mt-2 text-sm text-green-700">Sender updated for this branch.</p>
+          <p className="mt-2 text-xs sm:text-sm text-green-700">Sender updated for this branch.</p>
         )}
       </div>
 
@@ -176,70 +176,130 @@ export default function SettingsPage() {
           <div className="w-8 h-8 border-4 border-orange-400 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
-        <div className="table-shell">
-          <div className="px-3 py-2 border-b border-gray-200">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-black">Team ({users.length})</h3>
           </div>
+
           {users.length === 0 ? (
-            <p className="px-3 py-8 text-sm text-gray-500 text-center">No team members yet. Invite a shepherd or officer to get started.</p>
+            <div className="table-shell px-3 py-8 text-sm text-gray-500 text-center">
+              No team members yet. Invite a shepherd or officer to get started.
+            </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="table-compact">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Bacenta</th>
-                    <th>Role</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.map((user) => (
-                    <tr key={user.id}>
-                      <td>
-                        <div className="flex items-center gap-2">
-                          <div className="person-avatar rounded-full bg-gray-900 flex items-center justify-center shrink-0">
-                            <span className="text-white text-[10px] font-bold">
-                              {user.full_name
-                                .split(' ')
-                                .map((n) => n[0])
-                                .join('')
-                                .toUpperCase()
-                                .slice(0, 2)}
-                            </span>
-                          </div>
-                          <span className="font-medium text-black">{user.full_name}</span>
-                        </div>
-                      </td>
-                      <td className="text-gray-600">{user.email}</td>
-                      <td className="text-gray-600">
-                        {user.role === 'shepherd'
-                          ? user.bacentas?.map((b) => b.name).join(', ') || user.bacenta?.name || 'Unassigned'
-                          : '—'}
-                      </td>
-                      <td>
-                        {user.id === profile.id ? (
-                          <span className={`px-2 py-0.5 rounded text-[11px] font-medium capitalize ${roleColors[user.role]}`}>
-                            {user.role.replace('_', ' ')}
+            <>
+              {/* Mobile Cards (sm:hidden) */}
+              <div className="sm:hidden space-y-2.5">
+                {users.map((user) => (
+                  <div key={user.id} className="bg-white rounded-xl border border-gray-200 p-3.5 shadow-2xs">
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="person-avatar rounded-full bg-gray-900 flex items-center justify-center shrink-0 w-8 h-8">
+                          <span className="text-white text-[10px] font-bold">
+                            {user.full_name
+                              .split(' ')
+                              .map((n) => n[0])
+                              .join('')
+                              .toUpperCase()
+                              .slice(0, 2)}
                           </span>
-                        ) : (
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-black text-sm truncate">{user.full_name}</p>
+                          <p className="text-[11px] text-gray-500 truncate">{user.email}</p>
+                        </div>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium capitalize shrink-0 ${roleColors[user.role]}`}>
+                        {user.role.replace('_', ' ')}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
+                      <div className="text-gray-500 min-w-0 mr-2">
+                        <span className="text-[10px] text-gray-400 block">Bacenta</span>
+                        <span className="truncate block font-medium text-gray-700">
+                          {user.role === 'shepherd'
+                            ? user.bacentas?.map((b) => b.name).join(', ') || user.bacenta?.name || 'Unassigned'
+                            : '—'}
+                        </span>
+                      </div>
+                      {user.id !== profile.id && (
+                        <div className="shrink-0">
                           <select
                             value={user.role}
                             onChange={(e) => updateRole(user.id, e.target.value as UserRole)}
-                            className="px-2 py-1 border border-gray-200 rounded text-xs focus:ring-2 focus:ring-orange-500 outline-none text-black bg-white"
+                            className="px-2 py-1 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 outline-none text-black bg-white"
                           >
                             <option value="bishop">Bishop</option>
                             <option value="super_admin">Super Admin</option>
                             <option value="shepherd">Shepherd</option>
                             <option value="recorder">Recorder</option>
                           </select>
-                        )}
-                      </td>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table (hidden sm:block) */}
+              <div className="hidden sm:block table-shell overflow-x-auto">
+                <table className="table-compact">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Bacenta</th>
+                      <th>Role</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {users.map((user) => (
+                      <tr key={user.id}>
+                        <td>
+                          <div className="flex items-center gap-2">
+                            <div className="person-avatar rounded-full bg-gray-900 flex items-center justify-center shrink-0">
+                              <span className="text-white text-[10px] font-bold">
+                                {user.full_name
+                                  .split(' ')
+                                  .map((n) => n[0])
+                                  .join('')
+                                  .toUpperCase()
+                                  .slice(0, 2)}
+                              </span>
+                            </div>
+                            <span className="font-medium text-black">{user.full_name}</span>
+                          </div>
+                        </td>
+                        <td className="text-gray-600">{user.email}</td>
+                        <td className="text-gray-600">
+                          {user.role === 'shepherd'
+                            ? user.bacentas?.map((b) => b.name).join(', ') || user.bacenta?.name || 'Unassigned'
+                            : '—'}
+                        </td>
+                        <td>
+                          {user.id === profile.id ? (
+                            <span className={`px-2 py-0.5 rounded text-[11px] font-medium capitalize ${roleColors[user.role]}`}>
+                              {user.role.replace('_', ' ')}
+                            </span>
+                          ) : (
+                            <select
+                              value={user.role}
+                              onChange={(e) => updateRole(user.id, e.target.value as UserRole)}
+                              className="px-2 py-1 border border-gray-200 rounded text-xs focus:ring-2 focus:ring-orange-500 outline-none text-black bg-white"
+                            >
+                              <option value="bishop">Bishop</option>
+                              <option value="super_admin">Super Admin</option>
+                              <option value="shepherd">Shepherd</option>
+                              <option value="recorder">Recorder</option>
+                            </select>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       )}
@@ -286,9 +346,20 @@ function InviteUserForm({
     setLoading(true);
     setError(null);
 
+    const supabase = createClient();
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const res = await fetch('/api/admin/create-user', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
+      credentials: 'include',
       body: JSON.stringify({
         email: form.email,
         password: form.password,
@@ -311,12 +382,12 @@ function InviteUserForm({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg p-6">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-black">Invite User</h2>
-          <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded">
+      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg p-4 sm:p-6 max-h-[90dvh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 className="text-lg sm:text-xl font-bold text-black">Invite User</h2>
+          <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded-lg">
             <X size={20} className="text-gray-500" />
           </button>
         </div>

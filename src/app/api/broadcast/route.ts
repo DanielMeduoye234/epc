@@ -1,24 +1,24 @@
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { getRequestUser } from '@/lib/request-user';
 import { getBranchWhatsAppCredentials, sendBulkWhatsApp } from '@/lib/whatsapp';
 import { templateNameForMessageType } from '@/lib/whatsapp-templates';
 import { NextRequest, NextResponse } from 'next/server';
 import { BroadcastAudience } from '@/lib/types';
 
 export async function POST(request: NextRequest) {
-  const supabase = await createServerSupabaseClient();
-
-  // Verify user is authenticated
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getRequestUser(request);
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  // Verify user is super_admin
-  const { data: profile } = await supabase
+  const admin = createAdminClient();
+
+  // Verify user is super_admin or bishop
+  const { data: profile } = await admin
     .from('profiles')
     .select('role, branch_id')
     .eq('id', user.id)
-    .single();
+    .maybeSingle();
 
   if (!profile || !['super_admin', 'bishop'].includes(profile.role)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
@@ -44,11 +44,11 @@ export async function POST(request: NextRequest) {
   }
 
   // Get recipients based on audience
-  const recipients = await getRecipients(supabase, audience as BroadcastAudience, branch_id);
+  const recipients = await getRecipients(admin, audience as BroadcastAudience, branch_id);
 
   if (!send_now) {
     // Save as scheduled
-    const { error } = await supabase.from('broadcasts').insert({
+    const { error } = await admin.from('broadcasts').insert({
       title,
       message,
       image_url,
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
   // Send now
   let results;
   try {
-    const credentials = await getBranchWhatsAppCredentials(supabase, branch_id);
+    const credentials = await getBranchWhatsAppCredentials(admin, branch_id);
     results = await sendBulkWhatsApp({
       recipients,
       message,
@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     // Save as failed
-    await supabase.from('broadcasts').insert({
+    await admin.from('broadcasts').insert({
       title,
       message,
       image_url,
@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
   const successCount = results.filter((r) => r.success).length;
 
   // Save broadcast record
-  await supabase.from('broadcasts').insert({
+  await admin.from('broadcasts').insert({
     title,
     message,
     image_url,
@@ -126,14 +126,14 @@ export async function POST(request: NextRequest) {
 }
 
 async function getRecipients(
-  supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>,
+  adminClient: ReturnType<typeof createAdminClient>,
   audience: BroadcastAudience,
   branchId: string
 ): Promise<{ phone_number: string; full_name: string }[]> {
   const recipients: { phone_number: string; full_name: string }[] = [];
 
   if (audience === 'all' || audience === 'new_believers') {
-    const { data } = await supabase
+    const { data } = await adminClient
       .from('new_believers')
       .select('phone_number, full_name')
       .eq('branch_id', branchId);
@@ -141,7 +141,7 @@ async function getRecipients(
   }
 
   if (audience === 'all' || audience === 'first_timers') {
-    const { data } = await supabase
+    const { data } = await adminClient
       .from('first_timers')
       .select('phone_number, full_name')
       .eq('branch_id', branchId)
@@ -150,7 +150,7 @@ async function getRecipients(
   }
 
   if (audience === 'all' || audience === 'members') {
-    const { data } = await supabase
+    const { data } = await adminClient
       .from('members')
       .select('phone_number, full_name')
       .eq('branch_id', branchId);

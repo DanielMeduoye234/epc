@@ -107,65 +107,65 @@ export default function FollowUpsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-black">Follow-Up Tracking</h1>
-          <p className="text-gray-500 mt-1">Log calls, visits, and messages to your sheep</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-black">Follow-Up Tracking</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Log calls, visits, and messages to your sheep</p>
         </div>
         <button onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white font-medium rounded-lg hover:from-orange-500 hover:to-orange-700 transition">
-          <Plus size={20} /> Log Follow-Up
+          className="w-full sm:w-auto justify-center flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white font-medium rounded-lg hover:from-orange-500 hover:to-orange-700 transition shadow-xs text-sm">
+          <Plus size={18} /> Log Follow-Up
         </button>
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center">
-          <p className="text-2xl font-bold text-black">{totalFollowUps}</p>
-          <p className="text-xs text-gray-500">Total Follow-ups</p>
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4 text-center">
+          <p className="text-xl sm:text-2xl font-bold text-black">{totalFollowUps}</p>
+          <p className="text-[10px] sm:text-xs text-gray-500">Total Follow-ups</p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center">
-          <p className="text-2xl font-bold text-green-600">{completed}</p>
-          <p className="text-xs text-gray-500">Completed</p>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4 text-center">
+          <p className="text-xl sm:text-2xl font-bold text-green-600">{completed}</p>
+          <p className="text-[10px] sm:text-xs text-gray-500">Completed</p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center">
-          <p className="text-2xl font-bold text-orange-500">{thisWeek}</p>
-          <p className="text-xs text-gray-500">This Week</p>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4 text-center">
+          <p className="text-xl sm:text-2xl font-bold text-orange-500">{thisWeek}</p>
+          <p className="text-[10px] sm:text-xs text-gray-500">This Week</p>
         </div>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-        <h3 className="font-semibold text-black mb-4">Follow-Up History</h3>
+        <h3 className="font-semibold text-black mb-3 sm:mb-4 text-sm sm:text-base">Follow-Up History</h3>
         <div className="space-y-4">
           {followUps.map((fu, idx) => (
-            <div key={fu.id} className="relative flex gap-3">
+            <div key={fu.id} className="relative flex gap-2.5 sm:gap-3">
               {idx < followUps.length - 1 && (
                 <div className="absolute left-[15px] top-8 bottom-0 w-0.5 bg-gray-200" />
               )}
-              <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0 z-10">
+              <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0 z-10">
                 {getTypeIcon(fu.type)}
               </div>
-              <div className="flex-1 pb-4">
+              <div className="flex-1 pb-4 min-w-0">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-black">
+                    <p className="text-xs sm:text-sm font-medium text-black break-words">
                       {fu.type === 'call' ? 'Called' : fu.type === 'visit' ? 'Visited' : fu.type === 'whatsapp' ? 'Messaged' : 'Prayed for'}{' '}
-                      <span className="text-orange-600">{fu.member_name}</span>
+                      <span className="text-orange-600 font-semibold">{fu.member_name}</span>
                     </p>
-                    <p className="text-xs text-gray-500 mt-0.5">{fu.notes}</p>
+                    {fu.notes && <p className="text-xs text-gray-500 mt-0.5 break-words">{fu.notes}</p>}
                     <p className="text-[10px] text-gray-400 mt-1">
                       {new Date(fu.date).toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' })}
                       {fu.shepherd_name && ` · by ${fu.shepherd_name}`}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     {getStatusBadge(fu.status)}
                     <button onClick={() => setEditRecord(fu)}
-                      className="p-1 hover:bg-blue-50 text-gray-400 hover:text-blue-600 rounded transition" title="Edit">
-                      <Pencil size={13} />
+                      className="p-1.5 hover:bg-blue-50 text-gray-400 hover:text-blue-600 rounded-lg transition" title="Edit">
+                      <Pencil size={14} />
                     </button>
                     <button onClick={() => setDeleteId(fu.id)}
-                      className="p-1 hover:bg-red-50 text-gray-400 hover:text-red-600 rounded transition" title="Delete">
-                      <Trash2 size={13} />
+                      className="p-1.5 hover:bg-red-50 text-gray-400 hover:text-red-600 rounded-lg transition" title="Delete">
+                      <Trash2 size={14} />
                     </button>
                   </div>
                 </div>
@@ -173,7 +173,7 @@ export default function FollowUpsPage() {
             </div>
           ))}
           {followUps.length === 0 && (
-            <div className="text-center py-8 text-gray-400">
+            <div className="text-center py-8 text-gray-400 text-sm">
               No follow-ups logged yet. Start tracking your outreach!
             </div>
           )}
@@ -210,16 +210,16 @@ export default function FollowUpsPage() {
 
       {/* Delete Confirmation */}
       {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="fixed inset-0 bg-black/50" onClick={() => setDeleteId(null)} />
-          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-sm p-6">
-            <h3 className="text-lg font-bold text-black mb-2">Delete Follow-Up</h3>
-            <p className="text-gray-500 text-sm mb-6">
+          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-sm p-4 sm:p-6 max-h-[90dvh] overflow-y-auto">
+            <h3 className="text-base sm:text-lg font-bold text-black mb-1.5">Delete Follow-Up</h3>
+            <p className="text-gray-500 text-xs sm:text-sm mb-4">
               Delete the follow-up for <strong>{deletingRecord?.member_name}</strong>? This cannot be undone.
             </p>
-            <div className="flex gap-3">
-              <button onClick={() => setDeleteId(null)} className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium">Cancel</button>
-              <button onClick={handleDelete} className="flex-1 px-4 py-2.5 bg-red-500 text-white rounded-lg hover:bg-red-600 font-medium">Delete</button>
+            <div className="flex gap-2.5 sm:gap-3">
+              <button onClick={() => setDeleteId(null)} className="flex-1 px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-xs sm:text-sm">Cancel</button>
+              <button onClick={handleDelete} className="flex-1 px-3 sm:px-4 py-2 sm:py-2.5 bg-red-500 text-white rounded-lg hover:bg-red-600 font-medium text-xs sm:text-sm">Delete</button>
             </div>
           </div>
         </div>

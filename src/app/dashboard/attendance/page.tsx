@@ -1089,27 +1089,27 @@ export default function AttendancePage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-black flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-bold text-black flex items-center gap-2">
             <span>Shepherd&apos;s Data</span>
             <span role="img" aria-label="sheep">🐑</span>
           </h1>
-          <p className="text-gray-500 mt-1">
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
             {isShepherd
               ? 'Flock overview, membership & attendance tracker for your sheep'
               : 'Shepherd-level overview, membership & attendance tracker'}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
           {/* Shepherd Selector for Bishops / Admins */}
           {isAdmin && shepherdList.length > 0 && (
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-gray-500 uppercase">Shepherd:</span>
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-none">
+              <span className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase">Shepherd:</span>
               <select
                 value={selectedShepherdId}
                 onChange={(e) => setSelectedShepherdId(e.target.value)}
-                className="px-3.5 py-2 bg-white border border-gray-200 rounded-lg text-sm text-black font-medium focus:ring-2 focus:ring-orange-500 outline-none"
+                className="w-full sm:w-auto px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-white border border-gray-200 rounded-lg text-xs sm:text-sm text-black font-medium focus:ring-2 focus:ring-orange-500 outline-none"
               >
                 <option value="all">All Shepherds (Combined)</option>
                 {shepherdList.map((s) => (
@@ -1121,7 +1121,7 @@ export default function AttendancePage() {
 
           <button
             onClick={() => { setAddError(''); setShowAddModal(true); }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-linear-to-r from-orange-400 to-orange-600 text-white font-medium rounded-lg hover:from-orange-500 hover:to-orange-700 shadow-sm transition"
+            className="w-full sm:w-auto justify-center flex items-center gap-2 px-4 py-2 sm:py-2.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white font-medium rounded-lg hover:from-orange-500 hover:to-orange-700 shadow-xs transition text-sm"
           >
             <Plus size={18} />
             Add Sheep
@@ -1142,7 +1142,7 @@ export default function AttendancePage() {
       )}
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-gray-200">
+      <div className="flex gap-1 border-b border-gray-200 overflow-x-auto no-scrollbar">
         {([
           ['overview', BarChart3, 'Overview'],
           ['tracker', Grid3X3, 'Attendance Tracker'],
@@ -1151,13 +1151,13 @@ export default function AttendancePage() {
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-medium border-b-2 transition whitespace-nowrap ${
               tab === key
                 ? 'border-orange-500 text-orange-600'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
-            <Icon size={16} />
+            <Icon size={15} />
             {label}
           </button>
         ))}
@@ -1793,11 +1793,11 @@ export default function AttendancePage() {
 
       {/* Add Member / Sheep Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-xl space-y-3 sm:space-y-4 max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-black">Add Sheep to Flock</h2>
-              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600">
+              <h2 className="text-base sm:text-lg font-bold text-black">Add Sheep to Flock</h2>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600 p-1">
                 <X size={20} />
               </button>
             </div>

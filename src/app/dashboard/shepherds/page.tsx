@@ -322,9 +322,19 @@ function ShepherdsContent() {
     }
 
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
       const res = await fetch('/api/admin/delete-shepherd', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
+        credentials: 'include',
         body: JSON.stringify({
           shepherd_id: deletingShepherd.id,
           reassign_to: reassignTo || null,
@@ -366,39 +376,39 @@ function ShepherdsContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-black flex items-center gap-2">
-          <Users className="text-orange-500" size={26} />
+        <h1 className="text-xl sm:text-2xl font-bold text-black flex items-center gap-2">
+          <Users className="text-orange-500" size={24} />
           Shepherd Performance
         </h1>
-        <p className="text-gray-500 mt-1">Detailed view of each shepherd&apos;s flock management</p>
+        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Detailed view of each shepherd&apos;s flock management</p>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-[10px] text-gray-500 uppercase">Shepherds</p>
-          <p className="text-2xl font-bold text-black">{shepherds.length}</p>
+      <div className="grid grid-cols-2 min-[480px]:grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-3">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4">
+          <p className="text-[10px] text-gray-500 uppercase font-medium">Shepherds</p>
+          <p className="text-xl sm:text-2xl font-bold text-black">{shepherds.length}</p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-[10px] text-gray-500 uppercase">Total Sheep</p>
-          <p className="text-2xl font-bold text-black">{totalSheep}</p>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4">
+          <p className="text-[10px] text-gray-500 uppercase font-medium">Total Sheep</p>
+          <p className="text-xl sm:text-2xl font-bold text-black">{totalSheep}</p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-[10px] text-gray-500 uppercase">Active</p>
-          <p className="text-2xl font-bold text-green-600">{totalActive}</p>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4">
+          <p className="text-[10px] text-gray-500 uppercase font-medium">Active</p>
+          <p className="text-xl sm:text-2xl font-bold text-green-600">{totalActive}</p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-[10px] text-gray-500 uppercase">At Risk</p>
-          <p className="text-2xl font-bold text-amber-500">{totalFlagged}</p>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4">
+          <p className="text-[10px] text-gray-500 uppercase font-medium">At Risk</p>
+          <p className="text-xl sm:text-2xl font-bold text-amber-500">{totalFlagged}</p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-[10px] text-gray-500 uppercase">Avg Attendance</p>
-          <p className={`text-2xl font-bold ${overallAttendance >= 70 ? 'text-green-600' : overallAttendance >= 40 ? 'text-amber-500' : 'text-red-500'}`}>{overallAttendance}%</p>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4 col-span-2 min-[480px]:col-span-1">
+          <p className="text-[10px] text-gray-500 uppercase font-medium">Avg Attendance</p>
+          <p className={`text-xl sm:text-2xl font-bold ${overallAttendance >= 70 ? 'text-green-600' : overallAttendance >= 40 ? 'text-amber-500' : 'text-red-500'}`}>{overallAttendance}%</p>
         </div>
       </div>
 
       {/* Shepherd Cards */}
-      <div className="space-y-4">
+      <div className="space-y-3 sm:space-y-4">
         {shepherds.map((shepherd, idx) => {
           const isExpanded = expandedId === shepherd.id;
           const trend = shepherd.weeklyRates.length >= 2
@@ -410,20 +420,20 @@ function ShepherdsContent() {
               {/* Shepherd Header */}
               <div
                 onClick={() => setExpandedId(isExpanded ? null : shepherd.id)}
-                className="flex items-center justify-between p-4 sm:p-6 cursor-pointer hover:bg-gray-50 transition"
+                className="flex items-center justify-between p-3.5 sm:p-6 cursor-pointer hover:bg-gray-50 transition gap-2"
               >
-                <div className="flex items-center gap-3 sm:gap-4">
+                <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
                   {/* Rank badge */}
-                  <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg ${
-                    idx === 0 ? 'bg-linear-to-br from-yellow-400 to-amber-500' :
-                    idx === 1 ? 'bg-linear-to-br from-gray-300 to-gray-500' :
-                    'bg-linear-to-br from-orange-400 to-orange-600'
+                  <div className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-lg shrink-0 ${
+                    idx === 0 ? 'bg-gradient-to-br from-yellow-400 to-amber-500' :
+                    idx === 1 ? 'bg-gradient-to-br from-gray-300 to-gray-500' :
+                    'bg-gradient-to-br from-orange-400 to-orange-600'
                   }`}>
-                    {idx === 0 ? <Award size={22} /> : `#${idx + 1}`}
+                    {idx === 0 ? <Award size={18} className="sm:w-[22px] sm:h-[22px]" /> : `#${idx + 1}`}
                   </div>
-                  <div>
-                    <p className="font-semibold text-black text-base sm:text-lg">{shepherd.name}</p>
-                    <div className="flex items-center gap-3 text-xs text-gray-500">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-black text-sm sm:text-lg break-words">{shepherd.name}</p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-500">
                       <span>{shepherd.totalSheep} sheep</span>
                       <span>·</span>
                       <span>{shepherd.firstTimers} first timers</span>
@@ -496,29 +506,29 @@ function ShepherdsContent() {
               {isExpanded && (
                 <div className="border-t border-gray-100">
                   {/* Performance Overview */}
-                  <div className="p-4 sm:p-6 bg-gray-50">
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-                      <div className="bg-white rounded-lg p-3 border border-gray-100">
+                  <div className="p-3 sm:p-6 bg-gray-50">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-3 sm:mb-4">
+                      <div className="bg-white rounded-lg p-2.5 sm:p-3 border border-gray-100">
                         <p className="text-[10px] text-gray-500 uppercase">Total Members</p>
-                        <p className="text-lg font-bold text-black">{shepherd.totalSheep}</p>
+                        <p className="text-base sm:text-lg font-bold text-black">{shepherd.totalSheep}</p>
                       </div>
-                      <div className="bg-white rounded-lg p-3 border border-green-100">
+                      <div className="bg-white rounded-lg p-2.5 sm:p-3 border border-green-100">
                         <p className="text-[10px] text-gray-500 uppercase">Faithful (70%+)</p>
-                        <p className="text-lg font-bold text-green-600">{shepherd.activeSheep}</p>
+                        <p className="text-base sm:text-lg font-bold text-green-600">{shepherd.activeSheep}</p>
                       </div>
-                      <div className="bg-white rounded-lg p-3 border border-amber-100">
+                      <div className="bg-white rounded-lg p-2.5 sm:p-3 border border-amber-100">
                         <p className="text-[10px] text-gray-500 uppercase">At Risk (30-69%)</p>
-                        <p className="text-lg font-bold text-amber-500">{shepherd.flaggedSheep}</p>
+                        <p className="text-base sm:text-lg font-bold text-amber-500">{shepherd.flaggedSheep}</p>
                       </div>
-                      <div className="bg-white rounded-lg p-3 border border-red-100">
+                      <div className="bg-white rounded-lg p-2.5 sm:p-3 border border-red-100">
                         <p className="text-[10px] text-gray-500 uppercase">Lost (&lt;30%)</p>
-                        <p className="text-lg font-bold text-red-500">{shepherd.inactiveSheep}</p>
+                        <p className="text-base sm:text-lg font-bold text-red-500">{shepherd.inactiveSheep}</p>
                       </div>
                     </div>
 
                     {/* Weekly trend bars */}
                     {shepherd.weeklyRates.length > 0 && (
-                      <div className="mb-4">
+                      <div className="mb-3 sm:mb-4">
                         <p className="text-xs font-medium text-gray-600 mb-2">Weekly Attendance Trend</p>
                         <div className="flex items-end gap-1 h-16">
                           {shepherd.weeklyRates.map((rate, i) => (
@@ -553,10 +563,10 @@ function ShepherdsContent() {
                               <Link
                                 key={member.id}
                                 href={`/dashboard/profile/member/${member.id}`}
-                                className={`flex items-center justify-between px-3 sm:px-4 py-3 hover:bg-orange-50/50 transition border-l-4 ${borderColor}`}
+                                className={`flex items-center justify-between px-2.5 sm:px-4 py-2 sm:py-3 hover:bg-orange-50/50 transition border-l-4 ${borderColor}`}
                               >
-                                <div className="flex items-center gap-3">
-                                  <div className="w-8 h-8 rounded-full bg-linear-to-br from-orange-400 to-orange-600 flex items-center justify-center overflow-hidden shrink-0">
+                                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center overflow-hidden shrink-0">
                                     {member.photo_url ? (
                                       <img src={member.photo_url} alt={member.full_name} className="w-full h-full object-cover" />
                                     ) : (
@@ -565,20 +575,20 @@ function ShepherdsContent() {
                                       </span>
                                     )}
                                   </div>
-                                  <div>
-                                    <p className="text-sm font-medium text-black">{member.full_name}</p>
-                                    <div className="flex items-center gap-2 text-[10px] text-gray-500">
-                                      <span>{member.bacenta}</span>
+                                  <div className="min-w-0">
+                                    <p className="text-xs sm:text-sm font-medium text-black truncate">{member.full_name}</p>
+                                    <div className="flex items-center gap-1.5 text-[10px] text-gray-500">
+                                      <span className="truncate max-w-[90px] sm:max-w-none">{member.bacenta}</span>
                                       <span>·</span>
-                                      <span className={`font-medium ${
+                                      <span className={`font-medium capitalize ${
                                         member.status === 'active' ? 'text-green-600' :
                                         member.status === 'flagged' ? 'text-amber-600' : 'text-red-600'
                                       }`}>{member.status}</span>
                                     </div>
                                   </div>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                  <div className="w-16 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-2">
+                                  <div className="w-10 sm:w-16 h-1.5 bg-gray-200 rounded-full overflow-hidden">
                                     <div
                                       className={`h-full rounded-full ${
                                         member.attendanceRate >= 70 ? 'bg-green-500' :
@@ -587,7 +597,7 @@ function ShepherdsContent() {
                                       style={{ width: `${member.attendanceRate}%` }}
                                     ></div>
                                   </div>
-                                  <span className={`text-xs font-bold min-w-8 text-right ${
+                                  <span className={`text-[11px] sm:text-xs font-bold min-w-7 text-right ${
                                     member.attendanceRate >= 70 ? 'text-green-600' :
                                     member.attendanceRate >= 30 ? 'text-amber-600' : 'text-red-600'
                                   }`}>
@@ -608,7 +618,7 @@ function ShepherdsContent() {
 
                     {/* Alert section */}
                     {shepherd.members.filter(m => m.attendanceRate < 30).length > 0 && (
-                      <div className="mt-4 bg-red-50 border border-red-100 rounded-lg p-3">
+                      <div className="mt-3 sm:mt-4 bg-red-50 border border-red-100 rounded-lg p-3">
                         <p className="text-xs font-medium text-red-700 flex items-center gap-1">
                           <AlertTriangle size={12} />
                           {shepherd.members.filter(m => m.attendanceRate < 30).length} member(s) with critical attendance — follow-up recommended
@@ -631,16 +641,16 @@ function ShepherdsContent() {
 
       {/* Delete Shepherd + Reassign Modal */}
       {deletingShepherd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="fixed inset-0 bg-black/50" onClick={() => !deleteBusy && setDeletingShepherd(null)} />
-          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-black">Delete Shepherd</h2>
-              <button onClick={() => setDeletingShepherd(null)} className="text-gray-400 hover:text-black" disabled={deleteBusy}>
+          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90dvh] overflow-y-auto">
+            <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-100">
+              <h2 className="text-base sm:text-lg font-bold text-black">Delete Shepherd</h2>
+              <button onClick={() => setDeletingShepherd(null)} className="text-gray-400 hover:text-black p-1" disabled={deleteBusy}>
                 <X size={20} />
               </button>
             </div>
-            <div className="p-6 space-y-4">
+            <div className="p-4 sm:p-6 space-y-3 sm:space-y-4">
               {deleteError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                   {deleteError}
