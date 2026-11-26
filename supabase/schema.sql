@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS bacentas (
   name TEXT NOT NULL,
   leader_name TEXT,
   location TEXT,
-  center_name TEXT DEFAULT 'Central',
+  center_name TEXT DEFAULT NULL,
   branch_id UUID NOT NULL REFERENCES branches(id) ON DELETE CASCADE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   UNIQUE(name, branch_id)

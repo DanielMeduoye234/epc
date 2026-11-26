@@ -5,7 +5,11 @@ import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
   try {
-    const user = await getRequestUser(request);
+    const body = await request.json().catch(() => ({}));
+    const memberId = body.member_id || body.id;
+    const bodyToken = body.access_token || body.token || null;
+
+    const user = await getRequestUser(request, bodyToken);
 
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -23,9 +27,6 @@ export async function POST(request: Request) {
     if (profileErr || !callerProfile || !['super_admin', 'bishop', 'shepherd'].includes(callerProfile.role)) {
       return NextResponse.json({ error: 'Forbidden: Insufficient permissions to delete members' }, { status: 403 });
     }
-
-    const body = await request.json();
-    const memberId = body.member_id || body.id;
 
     if (!memberId) {
       return NextResponse.json({ error: 'Missing member_id' }, { status: 400 });

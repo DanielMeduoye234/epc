@@ -212,18 +212,42 @@ export default function RegularMembersPage() {
       let { data: sessionData } = await supabase.auth.getSession();
       let token = sessionData?.session?.access_token;
 
+      // LocalStorage fallback for token if session retrieval returned null
+      if (!token && typeof window !== 'undefined') {
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && (key.includes('-auth-token') || key.startsWith('sb-'))) {
+              const val = localStorage.getItem(key);
+              if (val) {
+                const parsed = JSON.parse(val);
+                if (parsed?.access_token) {
+                  token = parsed.access_token;
+                  break;
+                }
+              }
+            }
+          }
+        } catch {}
+      }
+
       const makeDeleteCall = async (authToken?: string) => {
         const headers: Record<string, string> = {
           'Content-Type': 'application/json',
         };
         if (authToken) {
           headers['Authorization'] = `Bearer ${authToken}`;
+          headers['x-supabase-auth'] = authToken;
+          headers['x-access-token'] = authToken;
         }
         return fetch('/api/members/delete', {
           method: 'POST',
           headers,
           credentials: 'include',
-          body: JSON.stringify({ member_id: memberToDelete.id }),
+          body: JSON.stringify({
+            member_id: memberToDelete.id,
+            access_token: authToken || undefined,
+          }),
         });
       };
 

@@ -946,7 +946,7 @@ export default function AttendancePage() {
   const centerNames = useMemo(() => {
     const set = new Set<string>();
     bacentas.forEach(b => {
-      const c = (b.center_name || 'Central').trim();
+      const c = b.center_name?.trim();
       if (c) set.add(c);
     });
     return Array.from(set).sort();
@@ -955,16 +955,20 @@ export default function AttendancePage() {
   const bacentaToCenter = useMemo(() => {
     const map = new Map<string, string>();
     bacentas.forEach(b => {
-      map.set(b.name.toLowerCase().trim(), (b.center_name || 'Central').trim());
+      const c = b.center_name?.trim();
+      if (c) map.set(b.name.toLowerCase().trim(), c);
     });
     return map;
   }, [bacentas]);
 
   const availableTrackerBacentas = useMemo(() => {
     if (selectedCenter === 'all') return allBacentas;
+    if (selectedCenter === 'standalone') {
+      return allBacentas.filter(b => !bacentaToCenter.has(b.toLowerCase().trim()));
+    }
     return allBacentas.filter(b => {
-      const c = bacentaToCenter.get(b.toLowerCase().trim()) || 'Central';
-      return c.toLowerCase().trim() === selectedCenter.toLowerCase().trim();
+      const c = bacentaToCenter.get(b.toLowerCase().trim());
+      return c?.toLowerCase().trim() === selectedCenter.toLowerCase().trim();
     });
   }, [allBacentas, selectedCenter, bacentaToCenter]);
 
@@ -972,8 +976,11 @@ export default function AttendancePage() {
     const base = [...members, ...resolvedArchivedAttendancePeople];
     return base.filter((m) => {
       const mBac = (m.bacenta || '').toLowerCase().trim();
-      const mCenter = (bacentaToCenter.get(mBac) || 'Central').toLowerCase().trim();
-      const matchesCenter = selectedCenter === 'all' || mCenter === selectedCenter.toLowerCase().trim();
+      const mCenter = bacentaToCenter.get(mBac);
+      const matchesCenter =
+        selectedCenter === 'all' ||
+        (selectedCenter === 'standalone' && !mCenter) ||
+        (mCenter && mCenter.toLowerCase().trim() === selectedCenter.toLowerCase().trim());
       const matchesBacenta = trackerBacenta === 'all' || m.bacenta === trackerBacenta;
       return matchesCenter && matchesBacenta;
     });
@@ -1021,8 +1028,11 @@ export default function AttendancePage() {
   const sundayRecords = useMemo(() => {
     const scopedMembers = [...members, ...resolvedArchivedAttendancePeople].filter((m) => {
       const mBac = (m.bacenta || '').toLowerCase().trim();
-      const mCenter = (bacentaToCenter.get(mBac) || 'Central').toLowerCase().trim();
-      const matchesCenter = selectedCenter === 'all' || mCenter === selectedCenter.toLowerCase().trim();
+      const mCenter = bacentaToCenter.get(mBac);
+      const matchesCenter =
+        selectedCenter === 'all' ||
+        (selectedCenter === 'standalone' && !mCenter) ||
+        (mCenter && mCenter.toLowerCase().trim() === selectedCenter.toLowerCase().trim());
       const matchesBacenta = trackerBacenta === 'all' || m.bacenta === trackerBacenta;
       return matchesCenter && matchesBacenta;
     });
@@ -1410,23 +1420,32 @@ export default function AttendancePage() {
               </button>
             </div>
 
-            <select
-              value={selectedCenter}
-              onChange={(e) => { setSelectedCenter(e.target.value); setTrackerBacenta('all'); }}
-              className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-black outline-none focus:ring-2 focus:ring-orange-500 font-medium"
-            >
-              <option value="all">All Centers</option>
-              {centerNames.map((c) => (
-                <option key={c} value={c}>Center: {c}</option>
-              ))}
-            </select>
+            {centerNames.length > 0 && (
+              <select
+                value={selectedCenter}
+                onChange={(e) => { setSelectedCenter(e.target.value); setTrackerBacenta('all'); }}
+                className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-black outline-none focus:ring-2 focus:ring-orange-500 font-medium"
+              >
+                <option value="all">All Bacentas & Centers</option>
+                {centerNames.map((c) => (
+                  <option key={c} value={c}>Center: {c}</option>
+                ))}
+                <option value="standalone">Standalone Bacentas (No Center)</option>
+              </select>
+            )}
 
             <select
               value={trackerBacenta}
               onChange={(e) => setTrackerBacenta(e.target.value)}
               className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-black outline-none focus:ring-2 focus:ring-orange-500"
             >
-              <option value="all">{selectedCenter === 'all' ? 'All Flock Bacentas' : `All ${selectedCenter} Bacentas`}</option>
+              <option value="all">
+                {selectedCenter === 'all'
+                  ? 'All Flock Bacentas'
+                  : selectedCenter === 'standalone'
+                  ? 'All Standalone Bacentas'
+                  : `All ${selectedCenter} Bacentas`}
+              </option>
               {availableTrackerBacentas.map((b) => (
                 <option key={b} value={b}>{b}</option>
               ))}
@@ -1712,23 +1731,32 @@ export default function AttendancePage() {
               </button>
             </div>
 
-            <select
-              value={selectedCenter}
-              onChange={(e) => { setSelectedCenter(e.target.value); setTrackerBacenta('all'); }}
-              className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-black outline-none focus:ring-2 focus:ring-orange-500 font-medium"
-            >
-              <option value="all">All Centers</option>
-              {centerNames.map((c) => (
-                <option key={c} value={c}>Center: {c}</option>
-              ))}
-            </select>
+            {centerNames.length > 0 && (
+              <select
+                value={selectedCenter}
+                onChange={(e) => { setSelectedCenter(e.target.value); setTrackerBacenta('all'); }}
+                className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-black outline-none focus:ring-2 focus:ring-orange-500 font-medium"
+              >
+                <option value="all">All Bacentas & Centers</option>
+                {centerNames.map((c) => (
+                  <option key={c} value={c}>Center: {c}</option>
+                ))}
+                <option value="standalone">Standalone Bacentas (No Center)</option>
+              </select>
+            )}
 
             <select
               value={trackerBacenta}
               onChange={(e) => setTrackerBacenta(e.target.value)}
               className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-black outline-none focus:ring-2 focus:ring-orange-500"
             >
-              <option value="all">{selectedCenter === 'all' ? 'All Flock Bacentas' : `All ${selectedCenter} Bacentas`}</option>
+              <option value="all">
+                {selectedCenter === 'all'
+                  ? 'All Flock Bacentas'
+                  : selectedCenter === 'standalone'
+                  ? 'All Standalone Bacentas'
+                  : `All ${selectedCenter} Bacentas`}
+              </option>
               {availableTrackerBacentas.map((b) => (
                 <option key={b} value={b}>{b}</option>
               ))}

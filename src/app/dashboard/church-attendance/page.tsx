@@ -300,7 +300,7 @@ export default function ChurchAttendancePage() {
 
   // Bacenta management state
   const [showBacentaModal, setShowBacentaModal] = useState(false);
-  const [newBacenta, setNewBacenta] = useState({ name: '', leader_name: '', location: '', center_name: 'Central' });
+  const [newBacenta, setNewBacenta] = useState({ name: '', leader_name: '', location: '', center_name: '' });
   const [addingBacenta, setAddingBacenta] = useState(false);
 
   // Tracker state
@@ -818,7 +818,7 @@ export default function ChurchAttendancePage() {
       name: newBacenta.name,
       leader_name: newBacenta.leader_name || null,
       location: newBacenta.location || null,
-      center_name: newBacenta.center_name.trim() || 'Central',
+      center_name: newBacenta.center_name.trim() || null,
       branch_id: profile!.branch_id,
     });
     if (error) {
@@ -826,7 +826,7 @@ export default function ChurchAttendancePage() {
       setAddingBacenta(false);
       return;
     }
-    setNewBacenta({ name: '', leader_name: '', location: '', center_name: 'Central' });
+    setNewBacenta({ name: '', leader_name: '', location: '', center_name: '' });
     setShowBacentaModal(false);
     setAddingBacenta(false);
     fetchData();
@@ -844,11 +844,11 @@ export default function ChurchAttendancePage() {
     return Array.from(s).sort();
   }, [members]);
 
-  // Center mappings and unique center names
+  // Center mappings and unique center names (only populated when bacentas are combined into centers)
   const centerNames = useMemo(() => {
     const set = new Set<string>();
     bacentas.forEach(b => {
-      const c = (b.center_name || 'Central').trim();
+      const c = b.center_name?.trim();
       if (c) set.add(c);
     });
     return Array.from(set).sort();
@@ -857,7 +857,8 @@ export default function ChurchAttendancePage() {
   const bacentaToCenter = useMemo(() => {
     const map = new Map<string, string>();
     bacentas.forEach(b => {
-      map.set(b.name.toLowerCase().trim(), (b.center_name || 'Central').trim());
+      const c = b.center_name?.trim();
+      if (c) map.set(b.name.toLowerCase().trim(), c);
     });
     return map;
   }, [bacentas]);
@@ -865,24 +866,26 @@ export default function ChurchAttendancePage() {
   // Filter bacentas by selected center (if center filter is chosen)
   const availableTrackerBacentas = useMemo(() => {
     if (trackerCenter === 'all') return allBacentas;
+    if (trackerCenter === 'standalone') return allBacentas.filter(bac => !bacentaToCenter.has(bac.toLowerCase().trim()));
     return allBacentas.filter(bac => {
-      const c = bacentaToCenter.get(bac.toLowerCase().trim()) || 'Central';
-      return c.toLowerCase().trim() === trackerCenter.toLowerCase().trim();
+      const c = bacentaToCenter.get(bac.toLowerCase().trim());
+      return c && c.toLowerCase().trim() === trackerCenter.toLowerCase().trim();
     });
   }, [allBacentas, trackerCenter, bacentaToCenter]);
 
   const availableRecordsBacentas = useMemo(() => {
     if (recordsCenter === 'all') return allBacentas;
+    if (recordsCenter === 'standalone') return allBacentas.filter(bac => !bacentaToCenter.has(bac.toLowerCase().trim()));
     return allBacentas.filter(bac => {
-      const c = bacentaToCenter.get(bac.toLowerCase().trim()) || 'Central';
-      return c.toLowerCase().trim() === recordsCenter.toLowerCase().trim();
+      const c = bacentaToCenter.get(bac.toLowerCase().trim());
+      return c && c.toLowerCase().trim() === recordsCenter.toLowerCase().trim();
     });
   }, [allBacentas, recordsCenter, bacentaToCenter]);
 
   // Center summary for Overview tab
   const centerOverviewStats = useMemo(() => {
     return centerNames.map(cName => {
-      const bList = bacentas.filter(b => (b.center_name || 'Central').toLowerCase().trim() === cName.toLowerCase().trim());
+      const bList = bacentas.filter(b => (b.center_name || '').toLowerCase().trim() === cName.toLowerCase().trim());
       const bNamesSet = new Set(bList.map(b => b.name.toLowerCase().trim()));
       const centerMembers = members.filter(m => bNamesSet.has((m.bacenta || '').toLowerCase().trim()));
       return {
@@ -905,7 +908,7 @@ export default function ChurchAttendancePage() {
           name,
           leader_name: null,
           location: null,
-          center_name: 'Central',
+          center_name: null,
           branch_id: profile!.branch_id,
           created_at: new Date().toISOString(),
         });
@@ -936,8 +939,12 @@ export default function ChurchAttendancePage() {
   const trackerMembers = useMemo(() =>
     [...members, ...resolvedArchivedAttendancePeople].filter(m => {
       const mBac = (m.bacenta || '').toLowerCase().trim();
-      const mCenter = (bacentaToCenter.get(mBac) || 'Central').toLowerCase().trim();
-      const matchesCenter = trackerCenter === 'all' || mCenter === trackerCenter.toLowerCase().trim();
+      const mCenter = (bacentaToCenter.get(mBac) || '').toLowerCase().trim();
+      const matchesCenter = trackerCenter === 'all'
+        ? true
+        : trackerCenter === 'standalone'
+        ? !mCenter
+        : mCenter === trackerCenter.toLowerCase().trim();
       const matchesBacenta = trackerBacenta === 'all' || m.bacenta === trackerBacenta;
       const matchesSearch = m.full_name.toLowerCase().includes(trackerSearch.toLowerCase());
       return matchesCenter && matchesBacenta && matchesSearch;
@@ -977,15 +984,25 @@ export default function ChurchAttendancePage() {
 
   // Group by Center for unified center-level attendance tracking
   const groupedByCenterTrackerMembers = useMemo(() => {
-    const map: Record<string, { bacentas: Set<string>; members: TrackedPerson[] }> = {};
+    const centerMap: Record<string, { bacentas: Set<string>; members: TrackedPerson[] }> = {};
+    const standaloneMap: Record<string, TrackedPerson[]> = {};
+
     filteredTrackerMembers.forEach((m) => {
       const mBac = (m.bacenta || 'Unassigned').trim();
-      const c = bacentaToCenter.get(mBac.toLowerCase()) || 'Central';
-      if (!map[c]) map[c] = { bacentas: new Set(), members: [] };
-      map[c].bacentas.add(mBac);
-      map[c].members.push(m);
+      const c = bacentaToCenter.get(mBac.toLowerCase());
+      if (c) {
+        if (!centerMap[c]) centerMap[c] = { bacentas: new Set(), members: [] };
+        centerMap[c].bacentas.add(mBac);
+        centerMap[c].members.push(m);
+      } else {
+        if (!standaloneMap[mBac]) standaloneMap[mBac] = [];
+        standaloneMap[mBac].push(m);
+      }
     });
-    return Object.entries(map).sort(([a], [b]) => a.localeCompare(b));
+
+    const centers = Object.entries(centerMap).sort(([a], [b]) => a.localeCompare(b));
+    const standalone = Object.entries(standaloneMap).sort(([a], [b]) => a.localeCompare(b));
+    return { centers, standalone };
   }, [filteredTrackerMembers, bacentaToCenter]);
 
   const selectedDayStats = useMemo(() => {
@@ -1535,109 +1552,186 @@ export default function ChurchAttendancePage() {
               ) : (
                 <div className="divide-y divide-gray-100">
                   {trackerGrouping === 'center' ? (
-                    groupedByCenterTrackerMembers.map(([centerName, { bacentas: centerBacentas, members: groupMembers }]) => {
-                      const pCount = groupMembers.filter(m => (attendanceMap[m.id] || {})[selectedSunday] === true).length;
-                      const aCount = groupMembers.filter(m => (attendanceMap[m.id] || {})[selectedSunday] === false).length;
-                      const totalMarked = pCount + aCount;
-                      const rate = totalMarked > 0 ? Math.round((pCount / totalMarked) * 100) : 0;
-                      return (
-                        <div key={centerName}>
-                          <div className="px-4 py-3 bg-indigo-50/80 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-bold text-indigo-950 uppercase tracking-wide">
-                                Center: {centerName}
-                              </span>
-                              <span className="text-xs text-indigo-700 font-medium">
-                                ({groupMembers.length} member{groupMembers.length === 1 ? '' : 's'})
-                              </span>
-                              <div className="flex flex-wrap items-center gap-1">
-                                {Array.from(centerBacentas).map(b => (
-                                  <span key={b} className="text-[10px] font-medium bg-white text-indigo-700 px-2 py-0.5 rounded-md border border-indigo-200">
-                                    {b}
-                                  </span>
-                                ))}
+                    <>
+                      {groupedByCenterTrackerMembers.centers.map(([centerName, { bacentas: centerBacentas, members: groupMembers }]) => {
+                        const pCount = groupMembers.filter(m => (attendanceMap[m.id] || {})[selectedSunday] === true).length;
+                        const aCount = groupMembers.filter(m => (attendanceMap[m.id] || {})[selectedSunday] === false).length;
+                        const totalMarked = pCount + aCount;
+                        const rate = totalMarked > 0 ? Math.round((pCount / totalMarked) * 100) : 0;
+                        return (
+                          <div key={centerName}>
+                            <div className="px-4 py-3 bg-indigo-50/80 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-bold text-indigo-950 uppercase tracking-wide">
+                                  Center: {centerName}
+                                </span>
+                                <span className="text-xs text-indigo-700 font-medium">
+                                  ({groupMembers.length} member{groupMembers.length === 1 ? '' : 's'})
+                                </span>
+                                <div className="flex flex-wrap items-center gap-1">
+                                  {Array.from(centerBacentas).map(b => (
+                                    <span key={b} className="text-[10px] font-medium bg-white text-indigo-700 px-2 py-0.5 rounded-md border border-indigo-200">
+                                      {b}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2.5 text-xs">
+                                <span className="text-green-700 font-semibold">Present: {pCount}</span>
+                                <span className="text-red-600 font-semibold">Absent: {aCount}</span>
+                                <span className="font-bold text-indigo-900 bg-white px-2 py-0.5 rounded-md border border-indigo-200">
+                                  {rate}%
+                                </span>
                               </div>
                             </div>
-                            <div className="flex items-center gap-2.5 text-xs">
-                              <span className="text-green-700 font-semibold">Present: {pCount}</span>
-                              <span className="text-red-600 font-semibold">Absent: {aCount}</span>
-                              <span className="font-bold text-indigo-900 bg-white px-2 py-0.5 rounded-md border border-indigo-200">
-                                {rate}%
-                              </span>
+                            <div className="divide-y divide-gray-50">
+                              {groupMembers.map((member) => {
+                                const value = (attendanceMap[member.id] || {})[selectedSunday];
+                                const saveKey = `${member.id}:::${selectedSunday}`;
+                                const isSavingAttendance = savingAttendanceKeys.has(saveKey);
+                                return (
+                                  <div key={member.id} className="px-3 py-2">
+                                    <div className="flex items-center justify-between gap-2 mb-1">
+                                      <div className="flex items-center gap-1.5 flex-wrap">
+                                        <p className="text-sm font-medium text-black leading-tight">{member.full_name}</p>
+                                        <span className="text-[10px] bg-orange-50 text-orange-700 font-medium px-2 py-0.5 rounded-full border border-orange-100">
+                                          {member.bacenta}
+                                        </span>
+                                        {member.is_archived && (
+                                          <p className="text-[10px] text-amber-700">Read-only history — member profile was deleted</p>
+                                        )}
+                                      </div>
+                                      <span className={`text-[10px] font-semibold px-2 py-1 rounded-full ${
+                                        value === true
+                                          ? 'bg-green-100 text-green-700'
+                                          : value === false
+                                          ? 'bg-red-100 text-red-700'
+                                          : 'bg-gray-100 text-gray-600'
+                                      }`}>
+                                        {value === true ? 'Present' : value === false ? 'Absent' : 'Not recorded'}
+                                      </span>
+                                    </div>
+                                    <div className="grid grid-cols-3 gap-1.5">
+                                      <button
+                                        onClick={() => toggleAttendance(member.id, selectedSunday, true)}
+                                        disabled={isSavingAttendance || member.is_archived}
+                                        className={`py-1.5 rounded-lg text-xs font-medium transition border ${
+                                          value === true
+                                            ? 'bg-green-500 border-green-500 text-white'
+                                            : 'bg-white border-gray-200 text-gray-600 hover:border-green-300'
+                                        } disabled:cursor-wait disabled:opacity-60`}
+                                      >
+                                        Present
+                                      </button>
+                                      <button
+                                        onClick={() => toggleAttendance(member.id, selectedSunday, false)}
+                                        disabled={isSavingAttendance || member.is_archived}
+                                        className={`py-1.5 rounded-lg text-xs font-medium transition border ${
+                                          value === false
+                                            ? 'bg-red-500 border-red-500 text-white'
+                                            : 'bg-white border-gray-200 text-gray-600 hover:border-red-300'
+                                        } disabled:cursor-wait disabled:opacity-60`}
+                                      >
+                                        Absent
+                                      </button>
+                                      <button
+                                        onClick={() => toggleAttendance(member.id, selectedSunday, null)}
+                                        disabled={isSavingAttendance || member.is_archived}
+                                        className={`py-1.5 rounded-lg text-xs font-medium transition border ${
+                                          value === undefined
+                                            ? 'bg-gray-600 border-gray-600 text-white'
+                                            : 'bg-white border-gray-200 text-gray-600 hover:border-gray-400'
+                                        } disabled:cursor-wait disabled:opacity-60`}
+                                      >
+                                        Clear
+                                      </button>
+                                    </div>
+                                  </div>
+                                );
+                              })}
                             </div>
                           </div>
-                          <div className="divide-y divide-gray-50">
-                            {groupMembers.map((member) => {
-                              const value = (attendanceMap[member.id] || {})[selectedSunday];
-                              const saveKey = `${member.id}:::${selectedSunday}`;
-                              const isSavingAttendance = savingAttendanceKeys.has(saveKey);
-                              return (
-                                <div key={member.id} className="px-3 py-2">
-                                  <div className="flex items-center justify-between gap-2 mb-1">
-                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                      <p className="text-sm font-medium text-black leading-tight">{member.full_name}</p>
-                                      <span className="text-[10px] bg-orange-50 text-orange-700 font-medium px-2 py-0.5 rounded-full border border-orange-100">
-                                        {member.bacenta}
-                                      </span>
-                                      {member.is_archived && (
-                                        <p className="text-[10px] text-amber-700">Read-only history — member profile was deleted</p>
-                                      )}
-                                    </div>
-                                    <span className={`text-[10px] font-semibold px-2 py-1 rounded-full ${
-                                      value === true
-                                        ? 'bg-green-100 text-green-700'
-                                        : value === false
-                                        ? 'bg-red-100 text-red-700'
-                                        : 'bg-gray-100 text-gray-600'
-                                    }`}>
-                                      {value === true ? 'Present' : value === false ? 'Absent' : 'Not recorded'}
-                                    </span>
-                                  </div>
-                                  <div className="grid grid-cols-3 gap-1.5">
-                                    <button
-                                      onClick={() => toggleAttendance(member.id, selectedSunday, true)}
-                                      disabled={isSavingAttendance || member.is_archived}
-                                      className={`py-1.5 rounded-lg text-xs font-medium transition border ${
-                                        value === true
-                                          ? 'bg-green-500 border-green-500 text-white'
-                                          : 'bg-white border-gray-200 text-gray-600 hover:border-green-300'
-                                      } disabled:cursor-wait disabled:opacity-60`}
-                                    >
-                                      Present
-                                    </button>
-                                    <button
-                                      onClick={() => toggleAttendance(member.id, selectedSunday, false)}
-                                      disabled={isSavingAttendance || member.is_archived}
-                                      className={`py-1.5 rounded-lg text-xs font-medium transition border ${
-                                        value === false
-                                          ? 'bg-red-500 border-red-500 text-white'
-                                          : 'bg-white border-gray-200 text-gray-600 hover:border-red-300'
-                                      } disabled:cursor-wait disabled:opacity-60`}
-                                    >
-                                      Absent
-                                    </button>
-                                    <button
-                                      onClick={() => toggleAttendance(member.id, selectedSunday, null)}
-                                      disabled={isSavingAttendance || member.is_archived}
-                                      className={`py-1.5 rounded-lg text-xs font-medium transition border ${
-                                        value === undefined
-                                          ? 'bg-gray-600 border-gray-600 text-white'
-                                          : 'bg-white border-gray-200 text-gray-600 hover:border-gray-400'
-                                      } disabled:cursor-wait disabled:opacity-60`}
-                                    >
-                                      Clear
-                                    </button>
-                                  </div>
-                                </div>
-                              );
-                            })}
+                        );
+                      })}
+
+                      {groupedByCenterTrackerMembers.standalone.length > 0 && (
+                        <div>
+                          <div className="px-4 py-2 bg-gray-100 border-b border-gray-200 text-xs font-bold text-gray-600 uppercase tracking-wide">
+                            Standalone Bacentas (Not in any Center)
                           </div>
+                          {groupedByCenterTrackerMembers.standalone.map(([bacenta, groupMembers]) => (
+                            <div key={bacenta}>
+                              <div className="px-4 py-2 bg-orange-50 border-b border-orange-100 flex items-center justify-between">
+                                <span className="text-xs font-semibold text-orange-700 uppercase tracking-wide">
+                                  {bacenta} <span className="text-orange-400 normal-case">({groupMembers.length})</span>
+                                </span>
+                              </div>
+                              <div className="divide-y divide-gray-50">
+                                {groupMembers.map((member) => {
+                                  const value = (attendanceMap[member.id] || {})[selectedSunday];
+                                  const saveKey = `${member.id}:::${selectedSunday}`;
+                                  const isSavingAttendance = savingAttendanceKeys.has(saveKey);
+                                  return (
+                                    <div key={member.id} className="px-3 py-2">
+                                      <div className="flex items-center justify-between gap-2 mb-1">
+                                        <p className="text-sm font-medium text-black leading-tight">{member.full_name}</p>
+                                        <span className={`text-[10px] font-semibold px-2 py-1 rounded-full ${
+                                          value === true
+                                            ? 'bg-green-100 text-green-700'
+                                            : value === false
+                                            ? 'bg-red-100 text-red-700'
+                                            : 'bg-gray-100 text-gray-600'
+                                        }`}>
+                                          {value === true ? 'Present' : value === false ? 'Absent' : 'Not recorded'}
+                                        </span>
+                                      </div>
+                                      <div className="grid grid-cols-3 gap-1.5">
+                                        <button
+                                          onClick={() => toggleAttendance(member.id, selectedSunday, true)}
+                                          disabled={isSavingAttendance || member.is_archived}
+                                          className={`py-1.5 rounded-lg text-xs font-medium transition border ${
+                                            value === true
+                                              ? 'bg-green-500 border-green-500 text-white'
+                                              : 'bg-white border-gray-200 text-gray-600 hover:border-green-300'
+                                          } disabled:cursor-wait disabled:opacity-60`}
+                                        >
+                                          Present
+                                        </button>
+                                        <button
+                                          onClick={() => toggleAttendance(member.id, selectedSunday, false)}
+                                          disabled={isSavingAttendance || member.is_archived}
+                                          className={`py-1.5 rounded-lg text-xs font-medium transition border ${
+                                            value === false
+                                              ? 'bg-red-500 border-red-500 text-white'
+                                              : 'bg-white border-gray-200 text-gray-600 hover:border-red-300'
+                                          } disabled:cursor-wait disabled:opacity-60`}
+                                        >
+                                          Absent
+                                        </button>
+                                        <button
+                                          onClick={() => toggleAttendance(member.id, selectedSunday, null)}
+                                          disabled={isSavingAttendance || member.is_archived}
+                                          className={`py-1.5 rounded-lg text-xs font-medium transition border ${
+                                            value === undefined
+                                              ? 'bg-gray-600 border-gray-600 text-white'
+                                              : 'bg-white border-gray-200 text-gray-600 hover:border-gray-400'
+                                          } disabled:cursor-wait disabled:opacity-60`}
+                                        >
+                                          Clear
+                                        </button>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                      );
-                    })
+                      )}
+                    </>
                   ) : (
                     groupedFilteredTrackerMembers.map(([bacenta, groupMembers]) => {
-                      const bacCenter = bacentaToCenter.get(bacenta.toLowerCase()) || 'Central';
+                      const bacCenter = bacentaToCenter.get(bacenta.toLowerCase());
                       return (
                         <div key={bacenta}>
                           <div className="px-4 py-2 bg-orange-50 border-b border-orange-100 flex items-center justify-between">
@@ -1646,9 +1740,11 @@ export default function ChurchAttendancePage() {
                                 {bacenta}
                               </span>
                               <span className="text-orange-400 text-xs normal-case">({groupMembers.length})</span>
-                              <span className="text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
-                                Center: {bacCenter}
-                              </span>
+                              {bacCenter ? (
+                                <span className="text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
+                                  Center: {bacCenter}
+                                </span>
+                              ) : null}
                             </div>
                           </div>
                           <div className="divide-y divide-gray-50">
